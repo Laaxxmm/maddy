@@ -1,0 +1,284 @@
+{% extends "vcfo/base.html" %}
+{% block title %}Compliance Tracker - {{ client.name }} - VCFO Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2><i class="bi bi-clipboard-check"></i> Compliance Tracker</h2>
+        <small class="text-muted">{{ client.name }} | FY {{ client.financial_year }}</small>
+    </div>
+    <a href="{{ url_for('vcfo_clients.detail', client_id=client.id) }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Client
+    </a>
+</div>
+
+<!-- Client Info & Filters -->
+<div class="card section-card mb-3">
+    <div class="card-body py-2">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <strong>Client:</strong> {{ client.name }}
+            </div>
+            <div class="col-auto">
+                <strong>PAN:</strong> <code>{{ client.pan }}</code>
+            </div>
+            {% if client.gstin %}
+            <div class="col-auto">
+                <strong>GSTIN:</strong> <code>{{ client.gstin }}</code>
+            </div>
+            {% endif %}
+            <div class="col-auto">
+                <strong>FY:</strong> {{ client.financial_year }}
+            </div>
+            <div class="col-auto ms-auto">
+                <strong>Overall:</strong>
+                <span class="badge {% if done_all == total_all %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                    {{ done_all }}/{{ total_all }} completed
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters & Controls -->
+<div class="card section-card mb-3">
+    <div class="card-body py-2">
+        <form method="GET" class="row align-items-center g-2">
+            <div class="col-auto">
+                <label class="form-label mb-0 fw-semibold small">Category:</label>
+            </div>
+            <div class="col-auto">
+                <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="all" {% if current_category == 'all' %}selected{% endif %}>All Categories</option>
+                    <option value="GST" {% if current_category == 'GST' %}selected{% endif %}>GST</option>
+                    <option value="TDS" {% if current_category == 'TDS' %}selected{% endif %}>TDS</option>
+                    <option value="Income Tax" {% if current_category == 'Income Tax' %}selected{% endif %}>Income Tax</option>
+                    <option value="Reconciliation" {% if current_category == 'Reconciliation' %}selected{% endif %}>Reconciliation</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <label class="form-label mb-0 fw-semibold small">Status:</label>
+            </div>
+            <div class="col-auto">
+                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>All Statuses</option>
+                    <option value="Pending" {% if current_status == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="In Progress" {% if current_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Completed" {% if current_status == 'Completed' %}selected{% endif %}>Completed</option>
+                    <option value="Overdue" {% if current_status == 'Overdue' %}selected{% endif %}>Overdue</option>
+                    <option value="Not Applicable" {% if current_status == 'Not Applicable' %}selected{% endif %}>Not Applicable</option>
+                </select>
+            </div>
+            <div class="col-auto ms-auto">
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="expandAll()">
+                    <i class="bi bi-arrows-expand"></i> Expand All
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="collapseAll()">
+                    <i class="bi bi-arrows-collapse"></i> Collapse All
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Month-wise Accordion -->
+<div class="accordion" id="complianceAccordion">
+{% for month, items in month_grouped.items() %}
+    {% set ms = month_stats[month] %}
+    {% set month_id = month|replace('-', '_')|replace(' ', '_') %}
+
+    <div class="accordion-item mb-3 border-0">
+        <h2 class="accordion-header">
+            <button class="accordion-button collapsed category-accordion-btn" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#month_{{ month_id }}">
+                <div class="d-flex w-100 align-items-center justify-content-between me-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-calendar-month"></i>
+                        <strong>{{ month }}</strong>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        {% if ms.overdue > 0 %}
+                        <span class="badge bg-danger">{{ ms.overdue }} overdue</span>
+                        {% endif %}
+                        <span class="badge {% if ms.done == ms.total %}bg-success{% elif ms.overdue > 0 %}bg-danger{% elif ms.done > 0 %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                            {{ ms.done }}/{{ ms.total }} done
+                        </span>
+                        <div class="progress" style="width:120px; height:8px;">
+                            {% set pct = (ms.done / ms.total * 100) if ms.total > 0 else 0 %}
+                            <div class="progress-bar {% if ms.overdue > 0 %}bg-danger{% elif ms.done == ms.total %}bg-success{% else %}bg-info{% endif %}" style="width:{{ pct|int }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </button>
+        </h2>
+
+        <div id="month_{{ month_id }}" class="accordion-collapse collapse" data-bs-parent="#complianceAccordion">
+            <div class="accordion-body p-0">
+
+                {% if month in ['Quarterly', 'Annual'] and month in cat_grouped %}
+                {# Group by category for Quarterly/Annual #}
+                {% for cat, cat_items in cat_grouped[month].items() %}
+                <div class="px-3 py-2 bg-light border-bottom">
+                    <strong><i class="bi bi-tag"></i> {{ cat }}</strong>
+                    <span class="badge bg-secondary ms-2">{{ cat_items|length }} items</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm table-tracker mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:5%">#</th>
+                                <th style="width:30%">Item</th>
+                                <th style="width:8%">Period</th>
+                                <th style="width:9%">Status</th>
+                                <th style="width:12%">Due Date</th>
+                                <th style="width:10%">Filed Date</th>
+                                <th style="width:8%">Amount</th>
+                                <th style="width:8%">Payment</th>
+                                <th style="width:5%">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cat_items %}
+                            {% set is_overdue = item.due_date and item.due_date < today and item.status in ['Pending', 'In Progress'] %}
+                            <tr class="{% if item.status == 'Not Applicable' %}table-light text-muted{% elif is_overdue %}table-danger{% elif item.status == 'Completed' %}table-success{% endif %}" {% if item.status == 'Not Applicable' %}style="opacity:0.6;"{% endif %}>
+                                <td>{{ loop.index }}</td>
+                                <td class="fw-semibold">{{ item.item_name }}</td>
+                                <td>{{ item.period or '-' }}</td>
+                                <td>
+                                    {% if item.status == 'Not Applicable' %}
+                                    <span class="badge bg-secondary">N/A</span>
+                                    {% elif is_overdue %}
+                                    <span class="badge badge-status badge-overdue">Overdue</span>
+                                    {% elif item.status == 'Completed' %}
+                                    <span class="badge badge-status badge-completed">Completed</span>
+                                    {% elif item.status == 'In Progress' %}
+                                    <span class="badge badge-status badge-in-progress">In Progress</span>
+                                    {% else %}
+                                    <span class="badge badge-status badge-pending">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.due_date %}
+                                    <span class="{% if is_overdue %}text-danger fw-bold{% endif %}">{{ item.due_date|indiandate }}</span>
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td>{{ item.filed_date|indiandate }}</td>
+                                <td>{{ item.amount|inr }}</td>
+                                <td>
+                                    {% if item.payment_status == 'Paid' %}
+                                    <span class="badge bg-success">Paid</span>
+                                    {% elif item.payment_status == 'Partial' %}
+                                    <span class="badge bg-warning text-dark">Partial</span>
+                                    {% elif item.payment_status == 'Unpaid' %}
+                                    <span class="badge bg-danger">Unpaid</span>
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('vcfo_compliance.edit_item', client_id=client.id, item_id=item.id) }}"
+                                       class="btn btn-sm btn-outline-primary" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endfor %}
+
+                {% else %}
+                {# Regular monthly view - flat table #}
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm table-tracker mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:5%">#</th>
+                                <th style="width:25%">Item</th>
+                                <th style="width:8%">Category</th>
+                                <th style="width:8%">Period</th>
+                                <th style="width:9%">Status</th>
+                                <th style="width:10%">Due Date</th>
+                                <th style="width:10%">Filed Date</th>
+                                <th style="width:8%">Amount</th>
+                                <th style="width:7%">Payment</th>
+                                <th style="width:5%">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            {% set is_overdue = item.due_date and item.due_date < today and item.status in ['Pending', 'In Progress'] %}
+                            <tr class="{% if item.status == 'Not Applicable' %}table-light text-muted{% elif is_overdue %}table-danger{% elif item.status == 'Completed' %}table-success{% endif %}" {% if item.status == 'Not Applicable' %}style="opacity:0.6;"{% endif %}>
+                                <td>{{ loop.index }}</td>
+                                <td class="fw-semibold">{{ item.item_name }}</td>
+                                <td><span class="badge bg-info text-dark">{{ item.category }}</span></td>
+                                <td>{{ item.period or '-' }}</td>
+                                <td>
+                                    {% if item.status == 'Not Applicable' %}
+                                    <span class="badge bg-secondary">N/A</span>
+                                    {% elif is_overdue %}
+                                    <span class="badge badge-status badge-overdue">Overdue</span>
+                                    {% elif item.status == 'Completed' %}
+                                    <span class="badge badge-status badge-completed">Completed</span>
+                                    {% elif item.status == 'In Progress' %}
+                                    <span class="badge badge-status badge-in-progress">In Progress</span>
+                                    {% else %}
+                                    <span class="badge badge-status badge-pending">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.due_date %}
+                                    <span class="{% if is_overdue %}text-danger fw-bold{% endif %}">{{ item.due_date|indiandate }}</span>
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td>{{ item.filed_date|indiandate }}</td>
+                                <td>{{ item.amount|inr }}</td>
+                                <td>
+                                    {% if item.payment_status == 'Paid' %}
+                                    <span class="badge bg-success">Paid</span>
+                                    {% elif item.payment_status == 'Partial' %}
+                                    <span class="badge bg-warning text-dark">Partial</span>
+                                    {% elif item.payment_status == 'Unpaid' %}
+                                    <span class="badge bg-danger">Unpaid</span>
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('vcfo_compliance.edit_item', client_id=client.id, item_id=item.id) }}"
+                                       class="btn btn-sm btn-outline-primary" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+{% endfor %}
+</div>
+
+{% if not month_grouped %}
+<div class="text-center text-muted py-5">
+    <i class="bi bi-inbox" style="font-size:3rem"></i>
+    <p class="mt-2">No compliance items found for the selected filters.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function expandAll() {
+    document.querySelectorAll('#complianceAccordion .accordion-collapse').forEach(el => {
+        new bootstrap.Collapse(el, {toggle: false}).show();
+    });
+}
+function collapseAll() {
+    document.querySelectorAll('#complianceAccordion .accordion-collapse').forEach(el => {
+        new bootstrap.Collapse(el, {toggle: false}).hide();
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "vcfo/base.html" %}
+{% block title %}Clients - VCFO Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-people"></i> Clients</h2>
+    <a href="{{ url_for('vcfo_clients.add_client') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add Client
+    </a>
+</div>
+
+<div class="card section-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>All Clients</span>
+        <input type="text" id="searchClient" class="form-control form-control-sm" style="width:250px" placeholder="Search...">
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="clientTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Client Name</th>
+                        <th>PAN</th>
+                        <th>GSTIN</th>
+                        <th>Entity Type</th>
+                        <th>FY</th>
+                        <th>Assigned To</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in clients %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td class="fw-semibold">
+                            <a href="{{ url_for('vcfo_clients.detail', client_id=client.id) }}" class="text-decoration-none">
+                                {{ client.name }}
+                            </a>
+                        </td>
+                        <td><code>{{ client.pan }}</code></td>
+                        <td><code>{{ client.gstin or '-' }}</code></td>
+                        <td>{{ client.entity_type or '-' }}</td>
+                        <td>{{ client.financial_year }}</td>
+                        <td>{{ client.assigned_user.username if client.assigned_user else '-' }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('vcfo_clients.detail', client_id=client.id) }}" class="btn btn-outline-primary" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('vcfo_clients.edit_client', client_id=client.id) }}" class="btn btn-outline-secondary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% if current_user.is_admin %}
+                                <form method="POST" action="{{ url_for('vcfo_clients.delete_client', client_id=client.id) }}" class="d-inline"
+                                      onsubmit="return confirm('Delete client {{ client.name }}? This will remove all tracker data.')">
+                                    <button type="submit" class="btn btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not clients %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            No clients yet. <a href="{{ url_for('vcfo_clients.add_client') }}">Add your first client</a>.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('searchClient').addEventListener('input', function() {
+    const filter = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#clientTable tbody tr');
+    rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(filter) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

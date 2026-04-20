@@ -1,0 +1,177 @@
+{% extends "vcfo/base.html" %}
+{% block title %}{{ client.name }} - VCFO Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="mb-1">{{ client.name }}</h2>
+        <small class="text-muted">
+            PAN: <code>{{ client.pan }}</code>
+            {% if client.gstin %} | GSTIN: <code>{{ client.gstin }}</code>{% endif %}
+            | FY: {{ client.financial_year }}
+            | {{ client.entity_type or 'N/A' }}
+        </small>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('vcfo_clients.edit_client', client_id=client.id) }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-pencil"></i> Edit
+        </a>
+        {% if current_user.is_admin %}
+        <form method="POST" action="{{ url_for('vcfo_clients.delete_client', client_id=client.id) }}" class="d-inline"
+              onsubmit="return confirm('Delete client {{ client.name }}? This will permanently remove all tracker data and attachments.')">
+            <button type="submit" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-trash"></i> Delete
+            </button>
+        </form>
+        {% endif %}
+        <a href="{{ url_for('vcfo_clients.list_clients') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<!-- Client Info Card -->
+<div class="card section-card mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <small class="text-muted">Contact Person</small>
+                <p class="fw-semibold mb-1">{{ client.contact_person or '-' }}</p>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted">Email</small>
+                <p class="fw-semibold mb-1">{{ client.email or '-' }}</p>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted">Phone</small>
+                <p class="fw-semibold mb-1">{{ client.phone or '-' }}</p>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted">Assigned To</small>
+                <p class="fw-semibold mb-1">{{ client.assigned_user.username if client.assigned_user else 'Unassigned' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tracker Summary Cards -->
+<div class="row mb-4">
+    {% set comp_total = client.compliance_items|length %}
+    {% set comp_done = client.compliance_items|selectattr('status', 'equalto', 'Completed')|list|length %}
+    {% set comp_overdue = [] %}
+    {% for i in client.compliance_items %}
+        {% if i.due_date and i.due_date < today and i.status in ['Pending', 'In Progress'] %}
+            {% if comp_overdue.append(1) %}{% endif %}
+        {% endif %}
+    {% endfor %}
+
+    {% set acct_total = client.accounting_items|length %}
+    {% set acct_done = client.accounting_items|selectattr('status', 'equalto', 'Completed')|list|length %}
+
+    {% set audit_total = client.audit_items|length %}
+    {% set audit_done_list = [] %}
+    {% for i in client.audit_items %}
+        {% if i.status in ['Completed', 'Not Applicable'] %}
+            {% if audit_done_list.append(1) %}{% endif %}
+        {% endif %}
+    {% endfor %}
+
+    <div class="col-md-4 mb-3">
+        <a href="{{ url_for('vcfo_compliance.list_items', client_id=client.id) }}" class="text-decoration-none">
+            <div class="card stat-card {% if comp_overdue|length > 0 %}danger{% else %}success{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-number">{{ comp_done }}/{{ comp_total }}</div>
+                            <div class="stat-label">Compliance Items</div>
+                        </div>
+                        <div class="text-end">
+                            <i class="bi bi-clipboard-check" style="font-size:2rem; opacity:0.3"></i>
+                        </div>
+                    </div>
+                    {% if comp_overdue|length > 0 %}
+                    <small class="text-danger fw-semibold">{{ comp_overdue|length }} overdue</small>
+                    {% endif %}
+                    <div class="progress tracker-progress mt-2">
+                        {% set pct = (comp_done / comp_total * 100) if comp_total > 0 else 0 %}
+                        <div class="progress-bar bg-success" style="width:{{ pct|int }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <a href="{{ url_for('vcfo_accounting.list_items', client_id=client.id) }}" class="text-decoration-none">
+            <div class="card stat-card warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-number">{{ acct_done }}/{{ acct_total }}</div>
+                            <div class="stat-label">Accounting Items</div>
+                        </div>
+                        <div class="text-end">
+                            <i class="bi bi-journal-text" style="font-size:2rem; opacity:0.3"></i>
+                        </div>
+                    </div>
+                    <div class="progress tracker-progress mt-2">
+                        {% set pct = (acct_done / acct_total * 100) if acct_total > 0 else 0 %}
+                        <div class="progress-bar bg-info" style="width:{{ pct|int }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <a href="{{ url_for('vcfo_audit.list_items', client_id=client.id) }}" class="text-decoration-none">
+            <div class="card stat-card info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-number">{{ audit_done_list|length }}/{{ audit_total }}</div>
+                            <div class="stat-label">Audit Items</div>
+                        </div>
+                        <div class="text-end">
+                            <i class="bi bi-search" style="font-size:2rem; opacity:0.3"></i>
+                        </div>
+                    </div>
+                    <div class="progress tracker-progress mt-2">
+                        {% set pct = (audit_done_list|length / audit_total * 100) if audit_total > 0 else 0 %}
+                        <div class="progress-bar bg-primary" style="width:{{ pct|int }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Quick Navigation -->
+<div class="card section-card">
+    <div class="card-header">
+        <i class="bi bi-signpost-split"></i> Quick Access to Trackers
+    </div>
+    <div class="card-body">
+        <div class="row text-center">
+            <div class="col-md-4 mb-2">
+                <a href="{{ url_for('vcfo_compliance.list_items', client_id=client.id) }}" class="btn btn-outline-primary btn-lg w-100">
+                    <i class="bi bi-clipboard-check d-block mb-1" style="font-size:1.5rem"></i>
+                    Compliance Tracker
+                </a>
+            </div>
+            <div class="col-md-4 mb-2">
+                <a href="{{ url_for('vcfo_accounting.list_items', client_id=client.id) }}" class="btn btn-outline-info btn-lg w-100">
+                    <i class="bi bi-journal-text d-block mb-1" style="font-size:1.5rem"></i>
+                    Accounting Tracker
+                </a>
+            </div>
+            <div class="col-md-4 mb-2">
+                <a href="{{ url_for('vcfo_audit.list_items', client_id=client.id) }}" class="btn btn-outline-success btn-lg w-100">
+                    <i class="bi bi-search d-block mb-1" style="font-size:1.5rem"></i>
+                    Audit Tracker
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

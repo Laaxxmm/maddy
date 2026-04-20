@@ -1,0 +1,44 @@
+# Web framework
+flask==3.0.3
+flask-sqlalchemy==3.1.1
+flask-login==0.6.3
+flask-wtf==1.2.1
+wtforms==3.1.2
+Werkzeug==3.0.3
+
+# Database
+sqlalchemy==2.0.30
+
+# Encryption
+cryptography==42.0.8
+
+# Browser automation
+playwright==1.45.0
+
+# AI
+anthropic==0.30.0
+
+# PDF extraction
+pdfplumber==0.11.0
+PyMuPDF==1.24.5
+
+# OCR fallback
+pytesseract==0.3.10
+Pillow==10.4.0
+opencv-python==4.10.0.84
+
+# Word document generation
+python-docx==1.1.2
+
+# Scheduling
+apscheduler==3.10.4
+
+# Desktop notifications
+plyer==2.1.0
+
+# Environment variables
+python-dotenv==1.0.1
+
+# Utilities
+requests==2.32.3
+markupsafe>=2.1.0

@@ -1,0 +1,328 @@
+{% extends "litigation/base.html" %}
+{% block title %}Case Analysis{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item">
+      <a href="{{ url_for('lit_clients.client_detail', client_id=notice.client_id) }}">{{ notice.client.name }}</a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="{{ url_for('lit_notices.notice_detail', notice_id=notice.id) }}">{{ notice.assessment_year }}</a>
+    </li>
+    <li class="breadcrumb-item active">Case Analysis</li>
+  </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3><i class="bi bi-search text-info me-2"></i>Case Analysis</h3>
+  {% if not case %}
+  <form method="POST">
+    <button type="submit" class="btn btn-info text-white">
+      <i class="bi bi-play-fill me-1"></i>Run Analysis
+    </button>
+  </form>
+  {% else %}
+  <div class="d-flex gap-2 flex-wrap">
+    <form method="POST">
+      <button type="submit" class="btn btn-outline-info btn-sm">
+        <i class="bi bi-arrow-repeat me-1"></i>Re-analyse
+      </button>
+    </form>
+    {% if case.status in ['analysed', 'in_qa', 'ready', 'generated'] %}
+    <a href="{{ url_for('lit_qa.qa_session', case_id=case.id) }}" class="btn btn-warning btn-sm">
+      <i class="bi bi-question-circle me-1"></i>{{ 'Continue Q&A' if case.status == 'in_qa' else 'Start Q&A' }}
+    </a>
+    <a href="{{ url_for('lit_documents.view_prompts', case_id=case.id) }}" class="btn btn-success btn-sm">
+      <i class="bi bi-file-earmark-text me-1"></i>Draft Documents
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% if case %}
+
+<!-- ── Re-analyse prompt if case is pending ─────────────────── -->
+{% if case.status == 'pending' or not issues %}
+<div class="alert alert-warning d-flex align-items-center gap-3 mb-4">
+  <i class="bi bi-arrow-repeat fs-4 flex-shrink-0"></i>
+  <div>
+    <strong>Analysis not yet run for this case.</strong>
+    Click <strong>Re-analyse</strong> above to extract detailed issue-wise analysis with
+    Nature of Proceedings, Section Invoked, Department's Allegation, Factual &amp; Legal Position.
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Nature of Proceedings Banner ──────────────────────────── -->
+{% if nature_of_proceedings %}
+<div class="card mb-4 border-0 shadow-sm">
+  <div class="card-header py-2 text-white fw-bold small"
+       style="background:linear-gradient(135deg,#1A3C6E,#2563eb);">
+    <i class="bi bi-journals me-1"></i>Nature of Proceedings
+  </div>
+  <div class="card-body py-3 px-3" style="background:#EBF4FF;">
+
+    <!-- Row 1: TYPE | STAGE | FORUM as inline pills -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {% if nature_of_proceedings.type %}
+      <span class="badge fw-semibold px-3 py-2"
+            style="background:#1A3C6E;font-size:0.78rem;border-radius:6px;">
+        <i class="bi bi-tag-fill me-1"></i>{{ nature_of_proceedings.type }}
+      </span>
+      {% endif %}
+      {% if nature_of_proceedings.stage %}
+      <span class="badge fw-semibold px-3 py-2"
+            style="background:#0D6238;font-size:0.78rem;border-radius:6px;">
+        <i class="bi bi-bar-chart-steps me-1"></i>{{ nature_of_proceedings.stage }}
+      </span>
+      {% endif %}
+      {% if nature_of_proceedings.faceless %}
+      <span class="badge fw-semibold px-3 py-2"
+            style="background:#7B2D8B;font-size:0.78rem;border-radius:6px;">
+        <i class="bi bi-building me-1"></i>{{ nature_of_proceedings.faceless }}
+      </span>
+      {% endif %}
+    </div>
+
+    <!-- Row 2: Trigger -->
+    {% if nature_of_proceedings.trigger %}
+    <div class="d-flex align-items-start gap-2 mb-2">
+      <span class="text-muted small fw-semibold flex-shrink-0" style="width:90px;padding-top:1px;">
+        Trigger:
+      </span>
+      <span class="small" style="color:#2563eb;">{{ nature_of_proceedings.trigger }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Row 3: Background -->
+    {% if nature_of_proceedings.background %}
+    <div class="d-flex align-items-start gap-2">
+      <span class="text-muted small fw-semibold flex-shrink-0" style="width:90px;padding-top:1px;">
+        Background:
+      </span>
+      <span class="small text-dark">{{ nature_of_proceedings.background }}</span>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Tabs ──────────────────────────────────────────────────── -->
+<ul class="nav nav-tabs mb-0" id="analysisTabs">
+  <li class="nav-item">
+    <a class="nav-link active fw-semibold" data-bs-toggle="tab" href="#issues">
+      <i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>
+      Legal Issues
+      {% if issues %}<span class="badge bg-danger ms-1">{{ issues|length }}</span>{% endif %}
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" data-bs-toggle="tab" href="#demands">
+      <i class="bi bi-currency-rupee text-warning me-1"></i>Demands
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" data-bs-toggle="tab" href="#actions">
+      <i class="bi bi-check2-square text-success me-1"></i>Action Items
+    </a>
+  </li>
+</ul>
+
+<div class="tab-content border border-top-0 rounded-bottom p-3 bg-white shadow-sm mb-4">
+
+  <!-- ── Legal Issues Tab ──────────────────────────────────── -->
+  <div class="tab-pane fade show active" id="issues">
+    {% if issues %}
+    <div class="mb-2 d-flex align-items-center gap-2">
+      <span class="fw-semibold text-danger">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+        {{ issues|length }} Issue{{ 's' if issues|length != 1 }} Identified
+      </span>
+      <span class="text-muted small">— Click any issue to expand details</span>
+    </div>
+
+    <div class="accordion" id="issuesAccordion">
+      {% for iss in issues %}
+      {% set idx = loop.index %}
+      {% set strength = iss.get('strength', 'Moderate') if iss is mapping else 'Moderate' %}
+      {% set badge_cls = 'danger' if strength == 'Strong' else ('warning text-dark' if strength == 'Moderate' else 'success') %}
+      {% set title = iss.get('title', iss) if iss is mapping else iss %}
+      {% set section = iss.get('section', '—') if iss is mapping else '—' %}
+      {% set amount = iss.get('amount', 'Not specified') if iss is mapping else 'Not specified' %}
+      {% set allegation = iss.get('allegation', '') if iss is mapping else '' %}
+      {% set factual = iss.get('factual_position', '') if iss is mapping else '' %}
+      {% set legal = iss.get('legal_position', '') if iss is mapping else '' %}
+
+      <div class="accordion-item border-start border-3 mb-2 rounded"
+           style="border-color:{% if strength == 'Strong' %}#C0392B{% elif strength == 'Weak' %}#0D6238{% else %}#D97706{% endif %} !important;">
+        <h2 class="accordion-header" id="issueHead{{ idx }}">
+          <button class="accordion-button {% if not loop.first %}collapsed{% endif %} py-2 px-3"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#issueBody{{ idx }}"
+                  aria-expanded="{{ 'true' if loop.first else 'false' }}"
+                  style="background:{% if strength == 'Strong' %}#FFF5F5{% elif strength == 'Weak' %}#F0FFF4{% else %}#FFFBEB{% endif %};">
+            <div class="d-flex align-items-start gap-2 w-100">
+              <span class="badge rounded-circle text-white fw-bold flex-shrink-0 mt-1"
+                    style="background:#1A3C6E;min-width:24px;height:24px;line-height:16px;font-size:0.75rem;">
+                {{ idx }}
+              </span>
+              <div class="flex-grow-1">
+                <span class="fw-semibold" style="color:#1A3C6E;">{{ title }}</span>
+                <div class="d-flex gap-2 mt-1 flex-wrap">
+                  {% if section and section != '—' %}
+                  <span class="badge bg-secondary" style="font-size:0.65rem;">
+                    <i class="bi bi-book me-1"></i>{{ section }}
+                  </span>
+                  {% endif %}
+                  {% if amount and amount != 'Not specified' %}
+                  <span class="badge bg-dark" style="font-size:0.65rem;">
+                    <i class="bi bi-currency-rupee"></i>{{ amount }}
+                  </span>
+                  {% endif %}
+                  <span class="badge bg-{{ badge_cls }}" style="font-size:0.65rem;">
+                    Dept. Case: {{ strength }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </button>
+        </h2>
+        <div id="issueBody{{ idx }}"
+             class="accordion-collapse collapse {% if loop.first %}show{% endif %}"
+             data-bs-parent="#issuesAccordion">
+          <div class="accordion-body py-3 px-3"
+               style="background:{% if strength == 'Strong' %}#FFF5F5{% elif strength == 'Weak' %}#F0FFF4{% else %}#FFFBEB{% endif %};">
+            <div class="row g-3">
+
+              <!-- Section Invoked -->
+              {% if section and section != '—' %}
+              <div class="col-12">
+                <div class="d-flex align-items-start gap-2">
+                  <span class="badge bg-secondary flex-shrink-0 mt-1" style="font-size:0.7rem;">
+                    Section
+                  </span>
+                  <span class="small fw-semibold">{{ section }}</span>
+                </div>
+              </div>
+              {% endif %}
+
+              <!-- Department's Allegation (only show if distinct from title) -->
+              {% if allegation and allegation != '—' and allegation != title %}
+              <div class="col-12">
+                <div class="rounded p-2" style="background:rgba(192,57,43,0.08);border-left:3px solid #C0392B;">
+                  <div class="small fw-bold mb-1" style="color:#C0392B;">
+                    <i class="bi bi-megaphone-fill me-1"></i>Department's Allegation
+                  </div>
+                  <div class="small">{{ allegation }}</div>
+                </div>
+              </div>
+              {% endif %}
+
+              <!-- Factual Position -->
+              {% if factual and factual != '—' %}
+              <div class="col-md-6">
+                <div class="rounded p-2 h-100" style="background:rgba(37,99,235,0.07);border-left:3px solid #2563eb;">
+                  <div class="small fw-bold mb-1" style="color:#2563eb;">
+                    <i class="bi bi-file-text-fill me-1"></i>Factual Position
+                  </div>
+                  <div class="small">{{ factual }}</div>
+                </div>
+              </div>
+              {% endif %}
+
+              <!-- Legal Position -->
+              {% if legal and legal != '—' %}
+              <div class="col-md-6">
+                <div class="rounded p-2 h-100" style="background:rgba(13,98,56,0.07);border-left:3px solid #0D6238;">
+                  <div class="small fw-bold mb-1" style="color:#0D6238;">
+                    <i class="bi bi-scales me-1"></i>Legal Position
+                  </div>
+                  <div class="small">{{ legal }}</div>
+                </div>
+              </div>
+              {% endif %}
+
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="alert alert-warning">
+      <i class="bi bi-info-circle me-2"></i>No issues extracted yet.
+      Click <strong>Re-analyse</strong> to run the AI analysis with the new detailed format.
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ── Demands Tab ────────────────────────────────────────── -->
+  <div class="tab-pane fade" id="demands">
+    {% if demands %}
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover align-middle">
+        <thead style="background:#1A3C6E;color:#fff;">
+          <tr>
+            <th>Section</th>
+            <th>Amount (₹)</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in demands %}
+          <tr>
+            <td><span class="badge bg-secondary">{{ d.get('section', '—') }}</span></td>
+            <td class="fw-semibold" style="color:#C0392B;">
+              {% if d.get('amount_inr') and d.get('amount_inr') != '—' %}
+              ₹ {{ d.get('amount_inr') }}
+              {% else %}—{% endif %}
+            </td>
+            <td class="small">{{ d.get('description', '—') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted"><i class="bi bi-info-circle me-1"></i>No specific demands identified.</p>
+    {% endif %}
+  </div>
+
+  <!-- ── Action Items Tab ───────────────────────────────────── -->
+  <div class="tab-pane fade" id="actions">
+    {% if action_items %}
+    <ul class="list-group list-group-flush">
+      {% for item in action_items %}
+      <li class="list-group-item d-flex align-items-start gap-2 py-2">
+        <span class="badge rounded-circle bg-success flex-shrink-0 mt-1"
+              style="min-width:22px;height:22px;line-height:14px;font-size:0.7rem;">
+          {{ loop.index }}
+        </span>
+        <span class="small">{{ item }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-muted"><i class="bi bi-info-circle me-1"></i>No action items found.</p>
+    {% endif %}
+  </div>
+
+</div>
+
+{% else %}
+<div class="alert alert-info">
+  <i class="bi bi-info-circle me-2"></i>
+  Click <strong>Run Analysis</strong> to let AI analyse this notice and extract:
+  <ul class="mb-0 mt-2">
+    <li>Nature of Proceedings (type, trigger, stage)</li>
+    <li>Issue-wise Analysis (section invoked, allegation, factual &amp; legal position, strength)</li>
+    <li>Demand amounts by section</li>
+    <li>Priority action items</li>
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

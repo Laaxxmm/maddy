@@ -1,0 +1,294 @@
+{% extends "litigation/base.html" %}
+{% block title %}Case Analysis Q&A{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item">
+      <a href="{{ url_for('lit_clients.client_detail', client_id=case.client_id) }}">{{ case.client.name }}</a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="{{ url_for('lit_notices.notice_detail', notice_id=case.notice_id) }}">{{ case.assessment_year }}</a>
+    </li>
+    <li class="breadcrumb-item active">Case Analysis Q&amp;A</li>
+  </ol>
+</nav>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h3 class="mb-1"><i class="bi bi-question-circle-fill text-warning me-2"></i>Case Analysis — Fact-Finding</h3>
+    <p class="text-muted mb-0">
+      Answer the questions below to provide the facts needed for drafting legal documents.
+      After completing, you'll get ready-to-use prompts for <strong>Response Letter</strong>,
+      <strong>Grounds of Appeal</strong>, <strong>Statement of Facts</strong>, and
+      <strong>Detailed Submission</strong> that you can copy and use in any AI tool.
+    </p>
+  </div>
+</div>
+
+<!-- Progress bar -->
+<div class="card mb-4">
+  <div class="card-body py-3">
+    <div class="d-flex justify-content-between small mb-2">
+      <span id="progressText" class="fw-semibold">0 / 0 answered</span>
+      <span class="text-muted">{{ case.client.name }} · {{ case.assessment_year }}</span>
+    </div>
+    <div class="progress" style="height:8px;">
+      <div class="progress-bar bg-success" id="progressBar" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Q&A container -->
+<div id="qaContainer">
+  <div class="card">
+    <div class="card-body text-center py-5" id="loadingState">
+      <div class="spinner-border text-primary"></div>
+      <p class="mt-3 text-muted">Generating questions based on the notice analysis...</p>
+    </div>
+  </div>
+</div>
+
+<!-- Complete section -->
+<div id="completeSection" style="display:none" class="mt-4">
+
+  <!-- ── Facts & Submissions card ── -->
+  <div class="card mb-4 border-0 shadow-sm">
+    <div class="card-header py-3"
+         style="background:linear-gradient(135deg,#1A3C6E,#2563eb);color:#fff;border-radius:10px 10px 0 0;">
+      <h6 class="mb-0 fw-bold">
+        <i class="bi bi-journal-text me-2"></i>Facts &amp; Submissions
+        <span class="badge bg-warning text-dark ms-2" style="font-size:0.7rem;">Practitioner Input</span>
+      </h6>
+      <small class="opacity-75">
+        Enter the key facts, background, and legal arguments you want the AI to incorporate
+        in all 4 draft documents.
+      </small>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <!-- LEFT: guidance -->
+        <div class="col-md-4">
+          <div class="bg-light rounded p-3 h-100">
+            <p class="fw-semibold small mb-2 text-primary">What to include here:</p>
+            <ul class="small text-muted mb-0 ps-3">
+              <li class="mb-1">Key facts of the case (income sources, nature of transactions, business activity)</li>
+              <li class="mb-1">Reasons why the department's position is incorrect</li>
+              <li class="mb-1">Legal arguments and case law you want cited</li>
+              <li class="mb-1">Documents filed / available (ITR, balance sheet, agreements)</li>
+              <li class="mb-1">Prior proceedings or orders if any</li>
+              <li class="mb-1">Any specific relief / ground you want raised</li>
+            </ul>
+          </div>
+        </div>
+        <!-- RIGHT: textarea -->
+        <div class="col-md-8">
+          <textarea id="factsTextarea" class="form-control" rows="12"
+            style="font-size:0.9rem; line-height:1.6;"
+            placeholder="Example:&#10;&#10;The assessee is a private limited company engaged in manufacturing of electronic components. For AY 2024-25, the TPO has initiated transfer pricing proceedings under Section 92CA.&#10;&#10;Key facts:&#10;- The international transactions were benchmarked using TNMM method.&#10;- The comparable companies selected are appropriate and meet the filters prescribed.&#10;- The company has maintained TP documentation under Section 92D.&#10;&#10;Our submission:&#10;- The ALP as computed by the assessee is correct and in accordance with the arm's length standard.&#10;- Reliance is placed on CIT v. ABC Ltd. (Delhi HC) which held that ...">{{ case.facts_and_submissions or '' }}</textarea>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <small class="text-muted">This will be embedded in all 4 draft prompts as "Practitioner Facts &amp; Submissions".</small>
+            <button class="btn btn-outline-primary btn-sm" onclick="saveFacts(this)">
+              <i class="bi bi-save me-1"></i>Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Generate button card ── -->
+  <div class="card border-success">
+    <div class="card-body text-center py-4">
+      <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-3"></i>
+      <h5 class="fw-bold">Ready to generate draft documents!</h5>
+      <p class="text-muted mb-3">
+        All Q&amp;A answers and your Facts &amp; Submissions will be embedded in 4 draft prompts
+        for Response Letter, Grounds of Appeal, Statement of Facts, and Detailed Submission.
+      </p>
+      <form method="POST" action="{{ url_for('lit_qa.complete_qa', case_id=case.id) }}"
+            id="completeForm">
+        <input type="hidden" name="facts_and_submissions" id="factsHidden">
+        <button type="submit" class="btn btn-success btn-lg"
+                onclick="document.getElementById('factsHidden').value=document.getElementById('factsTextarea').value">
+          <i class="bi bi-file-earmark-text me-2"></i>Generate Draft Prompts
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+const CASE_ID = {{ case.id }};
+const existingAnswers = {{ answers | tojson }};
+let allQuestions = [];
+let currentIdx = 0;
+
+const container = document.getElementById('qaContainer');
+const progressBar = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+
+async function loadQuestions() {
+  const resp = await fetch(`/litigation/qa/${CASE_ID}/start`, {method: 'POST'});
+  const data = await resp.json();
+  allQuestions = data.questions;
+  document.getElementById('loadingState').remove();
+  renderQuestion(0);
+}
+
+function updateProgress() {
+  const answered = Object.keys(existingAnswers).length;
+  const total = allQuestions.length;
+  const pct = total ? Math.round(answered / total * 100) : 0;
+  progressBar.style.width = pct + '%';
+  progressText.textContent = `${answered} / ${total} answered`;
+  if (answered >= total && total > 0) {
+    document.getElementById('completeSection').style.display = '';
+  }
+}
+
+function renderQuestion(idx) {
+  if (idx >= allQuestions.length) {
+    updateProgress();
+    return;
+  }
+  const q = allQuestions[idx];
+  currentIdx = idx;
+
+  if (existingAnswers[q.id] && !existingAnswers[q.id].skipped) {
+    renderQuestion(idx + 1);
+    return;
+  }
+
+  const card = document.createElement('div');
+  card.className = 'card mb-4';
+  card.innerHTML = `
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">Question ${idx + 1} of ${allQuestions.length}</span>
+      <span class="badge bg-secondary">${q.question_type || 'text'}</span>
+    </div>
+    <div class="card-body">
+      <p class="fs-5 mb-1" style="word-break:break-word;">${q.text}</p>
+      ${q.purpose ? `<p class="text-muted small mb-3"><i class="bi bi-info-circle me-1"></i>${q.purpose}</p>` : ''}
+      ${renderInput(q)}
+      <div class="d-flex gap-2 mt-3 flex-wrap">
+        <button class="btn btn-primary" onclick="submitAnswer('${q.id}')">
+          <i class="bi bi-check-lg me-1"></i>Submit
+        </button>
+        <button class="btn btn-outline-secondary" onclick="skipQuestion('${q.id}')">
+          Skip
+        </button>
+        <button class="btn btn-outline-info btn-sm" onclick="toggleCustom('${q.id}')">
+          <i class="bi bi-pencil me-1"></i>Custom input
+        </button>
+      </div>
+      <div id="custom_${q.id}" class="mt-3" style="display:none">
+        <textarea class="form-control" id="customText_${q.id}" rows="3"
+                  placeholder="Enter any relevant information..."></textarea>
+        <button class="btn btn-info btn-sm mt-2" onclick="submitCustom('${q.id}')">Save</button>
+      </div>
+    </div>`;
+  container.innerHTML = '';
+  container.appendChild(card);
+  updateProgress();
+}
+
+function renderInput(q) {
+  const id = `input_${q.id}`;
+  if (q.question_type === 'yes_no') {
+    return `<div class="d-flex gap-3">
+      <div class="form-check"><input class="form-check-input" type="radio" name="${id}" id="${id}_y" value="Yes">
+        <label class="form-check-label" for="${id}_y">Yes</label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" name="${id}" id="${id}_n" value="No">
+        <label class="form-check-label" for="${id}_n">No</label></div>
+    </div>`;
+  }
+  if (q.question_type === 'amount') {
+    return `<div class="input-group" style="max-width:300px;"><span class="input-group-text">Rs.</span>
+      <input type="number" class="form-control" id="${id}" placeholder="Amount"></div>`;
+  }
+  if (q.question_type === 'date') {
+    return `<input type="date" class="form-control" id="${id}" style="max-width:250px;">`;
+  }
+  if (q.question_type === 'document_list') {
+    return `<textarea class="form-control" id="${id}" rows="3" placeholder="List the documents (one per line)..."></textarea>`;
+  }
+  return `<textarea class="form-control" id="${id}" rows="3" placeholder="Your answer..."></textarea>`;
+}
+
+function getInputValue(qId) {
+  const q = allQuestions.find(x => x.id === qId);
+  if (q && q.question_type === 'yes_no') {
+    const sel = document.querySelector(`input[name="input_${qId}"]:checked`);
+    return sel ? sel.value : '';
+  }
+  const el = document.getElementById(`input_${qId}`);
+  return el ? el.value.trim() : '';
+}
+
+async function submitAnswer(qId) {
+  const answer = getInputValue(qId);
+  if (!answer) { alert('Please provide an answer or click Skip.'); return; }
+  await fetch(`/litigation/qa/${CASE_ID}/answer`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({question_id: qId, answer}),
+  });
+  existingAnswers[qId] = {answer, skipped: false};
+  renderQuestion(currentIdx + 1);
+}
+
+async function skipQuestion(qId) {
+  await fetch(`/litigation/qa/${CASE_ID}/skip`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({question_id: qId}),
+  });
+  existingAnswers[qId] = {answer: '', skipped: true};
+  renderQuestion(currentIdx + 1);
+}
+
+function toggleCustom(qId) {
+  const el = document.getElementById(`custom_${qId}`);
+  el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+
+async function submitCustom(qId) {
+  const text = document.getElementById(`customText_${qId}`).value.trim();
+  if (!text) { alert('Please enter some information.'); return; }
+  await fetch(`/litigation/qa/${CASE_ID}/custom`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({question_id: qId, custom_answer: text}),
+  });
+  existingAnswers[qId] = {answer: text, skipped: false, custom: true};
+  renderQuestion(currentIdx + 1);
+}
+
+loadQuestions();
+
+// ── Save Facts & Submissions via AJAX ─────────────────────────────
+async function saveFacts(btn) {
+  const text = document.getElementById('factsTextarea').value;
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving…';
+  btn.disabled = true;
+  try {
+    await fetch(`/litigation/qa/${CASE_ID}/save-facts`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({facts: text}),
+    });
+    btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Saved!';
+    btn.classList.replace('btn-outline-primary', 'btn-success');
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.classList.replace('btn-success', 'btn-outline-primary');
+      btn.disabled = false;
+    }, 2000);
+  } catch(e) {
+    btn.innerHTML = orig;
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

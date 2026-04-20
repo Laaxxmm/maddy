@@ -1,0 +1,93 @@
+{% extends "litigation/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-gear-fill text-secondary me-2"></i>Settings</h2>
+
+<div class="row">
+  <div class="col-lg-7">
+    <form method="POST">
+      <!-- AI Provider -->
+      <div class="card mb-4">
+        <div class="card-header fw-semibold">
+          <i class="bi bi-cpu me-2 text-primary"></i>AI Provider
+        </div>
+        <div class="card-body">
+          <p class="text-muted small mb-3">
+            Select which AI to use for summarization, analysis, and document generation.
+          </p>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Active Provider</label>
+            <select name="ai_provider" class="form-select">
+              <option value="gemini" {% if ai_provider == 'gemini' %}selected{% endif %}>Google Gemini</option>
+              <option value="claude" {% if ai_provider == 'claude' %}selected{% endif %}>Anthropic Claude</option>
+            </select>
+            <div class="form-text">
+              Currently using: <strong>{{ 'Google Gemini' if ai_provider == 'gemini' else 'Anthropic Claude' }}</strong>.
+              If the selected provider fails, the other is used as fallback.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IndianKanoon -->
+      <div class="card mb-4">
+        <div class="card-header fw-semibold">
+          <i class="bi bi-journal-text me-2 text-info"></i>IndianKanoon API Key (Optional)
+        </div>
+        <div class="card-body">
+          <p class="text-muted small mb-3">
+            If you have an IndianKanoon API key, case law PDFs will be downloaded automatically
+            when legal documents are generated.
+          </p>
+          <input type="text" name="indiankanoon_api_key" class="form-control"
+                 value="{{ settings.indiankanoon_api_key or '' }}"
+                 placeholder="API key (optional)">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary px-4">
+        <i class="bi bi-save me-1"></i>Save Settings
+      </button>
+    </form>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card border-info mb-3">
+      <div class="card-header bg-info text-white fw-semibold">
+        <i class="bi bi-check-circle me-2"></i>API Key Status
+      </div>
+      <div class="card-body small">
+        <div class="d-flex justify-content-between mb-2">
+          <span>Google Gemini</span>
+          {% if gemini_configured %}
+            <span class="badge bg-success">Configured</span>
+          {% else %}
+            <span class="badge bg-secondary">Not set</span>
+          {% endif %}
+        </div>
+        <div class="d-flex justify-content-between">
+          <span>Anthropic Claude</span>
+          {% if claude_configured %}
+            <span class="badge bg-success">Configured</span>
+          {% else %}
+            <span class="badge bg-secondary">Not set</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-warning">
+      <div class="card-header bg-warning text-dark fw-semibold">
+        <i class="bi bi-exclamation-triangle me-2"></i>Important Notes
+      </div>
+      <div class="card-body small">
+        <ul class="mb-0">
+          <li class="mb-2">API keys are set in the <code>.env</code> file: <code>GEMINI_API_KEY</code> and <code>ANTHROPIC_API_KEY</code>.</li>
+          <li class="mb-2">The app runs on <code>127.0.0.1</code> only — not accessible from the network.</li>
+          <li>Never share your <code>.env</code> file.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

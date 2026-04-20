@@ -1,0 +1,94 @@
+You are a Chartered Accountant preparing an appeal.
+I will provide you with an assessment order and background details.
+Draft a clear and professional Statement of Facts to accompany the appeal filed before CIT(A) / ITAT.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+APPELLANT DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Name: [CLIENT_NAME]
+PAN: [PAN]
+Assessment Year: [ASSESSMENT_YEAR]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ORDER / NOTICE DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Order Type: [ORDER_TYPE]
+Order / Notice Date: [ORDER_DATE]
+Passed By: [AUTHORITY]
+Section: [SECTION]
+Return Filed Date: [RETURN_FILED_DATE]
+Income Returned: Rs. [RETURNED_INCOME]
+Income Assessed: Rs. [ASSESSED_INCOME]
+Demand Raised: Rs. [DEMAND_AMOUNT]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ADDITIONS / DISALLOWANCES MADE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[LEGAL_ISSUES]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NOTICE / ORDER SUMMARY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[NOTICE_SUMMARY]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PRACTITIONER'S FACTS & SUBMISSIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[FACTS_AND_SUBMISSIONS]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ADDITIONAL FACTS FROM Q&A
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[QA_ANSWERS]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DRAFT THE STATEMENT OF FACTS USING THIS STRUCTURE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. INTRODUCTION
+   - Brief details of the assessee: name, PAN, status (individual/company/firm etc.)
+   - Nature of business / profession / source of income
+   - Return of income filed for [ASSESSMENT_YEAR] — date of filing and income declared
+
+2. CHRONOLOGY OF EVENTS
+   Present in strict chronological order:
+   - Date of filing original return of income and income declared
+   - Any revised return filed (date and revised income, if applicable)
+   - Date and nature of notices received during assessment (u/s 143(2), 142(1), 148, 270A, etc.)
+   - Dates of submissions made in response to each notice
+   - Documents and information furnished during assessment proceedings
+   - Dates of hearings / personal hearings conducted (if any)
+
+3. ASSESSMENT PROCEEDINGS
+   - Nature and extent of scrutiny conducted by the Assessing Officer
+   - Specific queries raised and responses filed by the assessee
+   - Any show cause notice issued before the final order — date and content
+   - Response filed to show cause notice (if any)
+   - Date of passing of assessment / penalty order
+
+4. ADDITIONS MADE IN THE ORDER
+   For EACH addition / disallowance, state briefly:
+   - What the addition pertains to (section invoked and nature of addition)
+   - The Assessing Officer's reason for making the addition (factual summary only)
+   - The assessee's factual position (without arguments)
+   - Documents submitted in support during assessment
+
+5. ASSESSEE'S POSITION (BRIEF)
+   - A brief factual explanation of why the assessee believes the additions are incorrect
+   - Reference to key evidence / documents
+   - Do NOT make legal arguments here — those belong in the Written Submission
+
+6. DOCUMENTS AND EVIDENCE ON RECORD
+   - List all key documents submitted during assessment proceedings
+   - List documents being relied upon in this appeal
+   - Reference as Exhibit / Annexure with labels
+
+DRAFTING GUIDELINES:
+- Keep tone neutral, factual, and professional — NOT argumentative
+- Do NOT cite case law or make legal arguments in the Statement of Facts
+- Maintain strict chronological / logical flow throughout
+- Use numbered paragraphs (1, 2, 3...) for easy reference by the appellate authority
+- Reference all documents as Exhibit / Annexure labels (e.g., "as per Annexure A")
+- Length: 3–6 pages as appropriate for the complexity of the case
+- The Statement of Facts should read as a clear narrative that any reader can follow
+  without needing to refer to the original order

@@ -1,0 +1,47 @@
+# Secrets & credentials
+.env
+*.env
+!.env.example
+cookies.txt
+zoho_cookies.txt
+*cookies.txt
+data/encryption/
+**/master.key
+
+# Local databases & instance data
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# User/app data
+data/
+!data/.gitkeep
+
+# Logs
+*.log
+server.log
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+
+# IDE/tooling
+.claude/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Playwright
+data/playwright_profiles/

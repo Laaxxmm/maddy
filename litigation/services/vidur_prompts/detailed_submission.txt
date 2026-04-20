@@ -1,0 +1,137 @@
+You are an expert Chartered Accountant and tax litigation specialist.
+I will provide you with an assessment order along with all relevant case details.
+Draft a detailed written submission to defend the assessee before the appellate authority.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ASSESSEE DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Name: [CLIENT_NAME]
+PAN: [PAN]
+Assessment Year: [ASSESSMENT_YEAR]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ORDER / NOTICE DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Order Type: [ORDER_TYPE]
+Order Date: [ORDER_DATE]
+Passed By: [AUTHORITY]
+Section: [SECTION]
+Demand Raised: Rs. [DEMAND_AMOUNT]
+Due Date: [DUE_DATE]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ISSUES FOR ADJUDICATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[LEGAL_ISSUES]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FACTS OF THE CASE (from notice/order summary)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[NOTICE_SUMMARY]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PRACTITIONER'S FACTS & SUBMISSIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[FACTS_AND_SUBMISSIONS]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ADDITIONAL FACTS FROM Q&A
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[QA_ANSWERS]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DRAFT THE DETAILED SUBMISSION USING THIS STRUCTURE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+═══════════════════════════════════════════════
+SECTION 1: BRIEF FACTS OF THE CASE
+═══════════════════════════════════════════════
+- Background of the assessee: nature of business / income, AY under dispute
+- Chronological narrative: return filing → notices received → submissions made
+  → hearings conducted → assessment order passed → additions made
+- Keep concise (1–2 pages); set the context for the submissions that follow
+
+═══════════════════════════════════════════════
+SECTION 2: ISSUE-WISE DETAILED SUBMISSIONS
+═══════════════════════════════════════════════
+For EACH issue / addition / disallowance, follow this exact structure:
+
+ISSUE NO. [X]: [TITLE OF THE ISSUE]
+─────────────────────────────────────────────
+
+(a) FACTS OF THE CASE (for this specific issue)
+    - What actually happened — narrate the facts specific to this issue
+    - Documents available and evidence on record
+
+(b) OBSERVATIONS OF THE ASSESSING OFFICER
+    - Exactly what the AO has alleged / concluded on this issue
+    - The AO's reasoning and the section invoked
+
+(c) ASSESSEE'S SUBMISSIONS (rebuttal)
+    - Detailed factual rebuttal of the AO's allegation
+    - Why the AO's reasoning is incorrect on facts
+    - Why the AO's reasoning is incorrect in law
+    - Reference to supporting documents (Annexure A, B, C...)
+
+(d) LEGAL PROVISIONS
+    - Relevant section(s) of the Income Tax Act, 1961
+    - Relevant Rules under Income Tax Rules, 1962
+    - Applicable CBDT Circulars / Instructions / Notifications
+
+(e) JUDICIAL PRECEDENTS
+    Cite minimum 4–6 decisions per issue:
+    - At least 1–2 Supreme Court decisions (if applicable)
+    - At least 2–3 High Court decisions (preferably jurisdictional HC)
+    - ITAT decisions (preferably from the same bench)
+    Format: [Case Name] vs. [Party], [Year] [Vol] [Reporter] [Page] ([Court/Bench])
+    After each citation, give 1–2 sentences explaining the principle laid down
+    and how it applies to this case.
+
+(f) CONCLUSION ON THIS ISSUE
+    - The addition of Rs. [amount] on account of [issue] is bad in law and on facts
+      and is liable to be deleted in its entirety.
+
+═══════════════════════════════════════════════
+SECTION 3: SUBMISSIONS ON INTEREST & PENALTY (if applicable)
+═══════════════════════════════════════════════
+- Submissions on interest u/s 234A / 234B / 234C:
+  Interest is consequential to the tax demand — if additions are deleted, interest
+  must also be recomputed / deleted accordingly.
+- Submissions on penalty u/s 270A / 271(1)(c):
+  No concealment of income — the assessee had a bona fide belief; penalty proceedings
+  are not sustainable. Cite relevant decisions on the standard of proof for penalty.
+
+═══════════════════════════════════════════════
+SECTION 4: RELIEF SOUGHT
+═══════════════════════════════════════════════
+"In view of the submissions made above, it is respectfully prayed that:
+1. The addition of Rs. [X] on account of [Issue 1] be deleted in its entirety.
+2. The addition of Rs. [X] on account of [Issue 2] be deleted in its entirety.
+3. The levy of interest u/s 234B / 234C be held as consequential and recomputed.
+4. The initiation of penalty proceedings be dropped / penalty levied be cancelled.
+5. Such other relief as the Hon'ble [CIT(A) / ITAT / AO] may deem fit and proper."
+
+═══════════════════════════════════════════════
+SECTION 5: CLOSING
+═══════════════════════════════════════════════
+"The appellant / assessee submits that in view of the legal position explained
+above and the facts of the case, the Hon'ble [CIT(A) / ITAT / Assessing Officer]
+is respectfully requested to adjudicate the matter in favour of the assessee and
+grant the relief as prayed above."
+
+Place:
+Date:
+Authorised Representative / Counsel
+For [CLIENT_NAME]
+PAN: [PAN]
+
+DRAFTING GUIDELINES:
+- Be detailed and persuasive — this document must stand independently before the appellate authority
+- Use a professional legal tone throughout
+- Ensure clarity and logical flow — highlight weaknesses in the AO's order
+- Follow IRAC structure (Issue → Rule → Application → Conclusion) for each issue
+- Bold / capitalize section headings for easy navigation
+- All case law citations must be real and accurate
+- Every factual claim must be tied to a document reference (Annexure label)
+- Every legal argument must be supported by a statutory provision or court decision
+- End with a clear, specific prayer for relief issue-by-issue

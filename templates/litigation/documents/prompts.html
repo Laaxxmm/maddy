@@ -1,0 +1,523 @@
+{% extends "litigation/base.html" %}
+{% block title %}Case Summary & Draft Prompts{% endblock %}
+{% block content %}
+
+{% set notice = case.notice %}
+{% set client = case.client %}
+
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('lit_clients.list_clients') }}">Clients</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('lit_clients.client_detail', client_id=client.id) }}">{{ client.name }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('lit_notices.notice_detail', notice_id=notice.id) }}">{{ case.assessment_year }}</a></li>
+    <li class="breadcrumb-item active">Draft Prompts</li>
+  </ol>
+</nav>
+
+<!-- ═══════════════════════════ CASE OVERVIEW ═══════════════════════════ -->
+<div class="card mb-4 border-0 shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center py-3"
+       style="background:linear-gradient(135deg,#1A3C6E,#2563eb);color:#fff;border-radius:10px 10px 0 0;">
+    <div>
+      <h5 class="mb-0 fw-bold"><i class="bi bi-briefcase-fill me-2"></i>Case Overview</h5>
+      <small class="opacity-75">{{ client.name }} · {{ client.pan }} · {{ case.assessment_year }}</small>
+    </div>
+    <div class="d-flex gap-2">
+      <form method="POST" action="{{ url_for('lit_documents.build_prompts', case_id=case.id) }}">
+        <button type="submit" class="btn btn-light btn-sm">
+          <i class="bi bi-arrow-repeat me-1"></i>Rebuild Prompts
+        </button>
+      </form>
+      <a href="{{ url_for('lit_qa.qa_session', case_id=case.id) }}" class="btn btn-warning btn-sm">
+        <i class="bi bi-question-circle me-1"></i>Edit Q&amp;A
+      </a>
+    </div>
+  </div>
+
+  <div class="card-body">
+    <!-- Notice meta row -->
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-md-3">
+        <div class="text-muted small mb-1">Section</div>
+        <span class="badge bg-info text-dark fs-6">{{ notice.section or '—' }}</span>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-muted small mb-1">Type</div>
+        <span class="badge bg-secondary fs-6">{{ notice.notice_type or 'Notice' }}</span>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-muted small mb-1">Issue Date</div>
+        <strong>{{ notice.issued_date.strftime('%d %b %Y') if notice.issued_date else '—' }}</strong>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-muted small mb-1">Due Date</div>
+        <strong class="text-danger">{{ notice.due_date.strftime('%d %b %Y') if notice.due_date else '—' }}</strong>
+      </div>
+      {% if notice.demand_amount %}
+      <div class="col-12">
+        <div class="alert alert-warning py-2 mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <strong>Demand: ₹{{ '{:,.0f}'.format(notice.demand_amount) }}</strong>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Legal Issues from Analysis -->
+    {% if legal_issues %}
+    <div class="mb-3">
+      <div class="fw-semibold mb-2 text-danger"><i class="bi bi-exclamation-circle-fill me-1"></i>Legal Issues Identified ({{ legal_issues | length }})</div>
+      <ol class="mb-0 ps-4">
+        {% for issue in legal_issues %}
+        <li class="mb-1 small">{{ issue }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+    {% endif %}
+
+    <!-- AI Summary collapsible -->
+    {% if notice.summary %}
+    <div>
+      <button class="btn btn-outline-primary btn-sm" type="button"
+              data-bs-toggle="collapse" data-bs-target="#summaryCollapse">
+        <i class="bi bi-file-text me-1"></i>View Full AI Summary
+      </button>
+      <div class="collapse mt-3" id="summaryCollapse">
+        <div class="border rounded p-3 bg-light summary-content" style="max-height:400px;overflow-y:auto;">
+          {{ notice.summary | render_summary }}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ═══════════════════════════ Q&A ANSWERS SUMMARY ═══════════════════════════ -->
+{% if qa_questions %}
+<div class="card mb-4 border-0 shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-semibold"><i class="bi bi-chat-square-text-fill text-warning me-2"></i>Your Q&amp;A Inputs</span>
+    <span class="badge bg-success">{{ qa_answers | length }} answered</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0">
+        <tbody>
+          {% for q in qa_questions %}
+          {% set ans_data = qa_answers.get(q.id, {}) %}
+          {% if ans_data and not ans_data.get('skipped') and ans_data.get('answer') %}
+          <tr>
+            <td class="text-muted small ps-3" style="width:45%">{{ q.text }}</td>
+            <td class="small fw-semibold">{{ ans_data.answer }}</td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ═══════════════════════════ FACTS & SUBMISSIONS ═══════════════════════════ -->
+<div class="card mb-4 border-0 shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center py-3"
+       style="background:linear-gradient(135deg,#1A3C6E,#2563eb);color:#fff;border-radius:10px 10px 0 0;">
+    <div>
+      <h6 class="mb-0 fw-bold"><i class="bi bi-journal-text me-2"></i>Facts &amp; Submissions</h6>
+      <small class="opacity-75">These are embedded in all 4 draft prompts. Edit and save to update.</small>
+    </div>
+    <button class="btn btn-light btn-sm" onclick="saveFacts(this)">
+      <i class="bi bi-save me-1"></i>Save Changes
+    </button>
+  </div>
+  <div class="card-body">
+    <textarea id="factsTextarea" class="form-control" rows="6"
+              style="font-size:0.88rem;line-height:1.6;"
+              placeholder="Enter key facts, background, and legal arguments you want included in all draft documents...">{{ case.facts_and_submissions or '' }}</textarea>
+    <small class="text-muted mt-1 d-block">
+      After saving, click <strong>Rebuild Prompts</strong> (top right) to embed the updated facts into all 4 prompts.
+    </small>
+
+    <!-- Additional Documents Upload -->
+    <hr class="my-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div>
+        <span class="fw-semibold small"><i class="bi bi-paperclip me-1 text-primary"></i>Additional Documents</span>
+        <span class="text-muted small ms-1">— PDFs, DOCX or TXT files. Their content is included in all prompts.</span>
+      </div>
+      <label class="btn btn-outline-primary btn-sm mb-0" style="cursor:pointer;">
+        <i class="bi bi-upload me-1"></i>Upload
+        <input type="file" id="addDocInput" accept=".pdf,.txt,.docx" multiple style="display:none;"
+               onchange="uploadAdditionalDocs(this)">
+      </label>
+    </div>
+
+    <!-- Uploaded files list -->
+    <div id="additionalDocsList">
+      {% if case.additional_docs %}
+        {% for adoc in case.additional_docs %}
+        <div class="d-flex align-items-center gap-2 p-2 border rounded mb-1 bg-light" id="adoc_{{ adoc.id }}">
+          <i class="bi bi-file-earmark-text text-primary"></i>
+          <span class="small flex-fill text-truncate" title="{{ adoc.original_filename }}">{{ adoc.original_filename }}</span>
+          <span class="badge bg-secondary small">{{ (adoc.extracted_text | length) if adoc.extracted_text else 0 }} chars</span>
+          <button class="btn btn-sm btn-outline-danger py-0 px-1" title="Remove"
+                  onclick="deleteAdditionalDoc({{ case.id }}, {{ adoc.id }})">
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div id="noDocsMsg" class="text-muted small fst-italic">No additional documents uploaded yet.</div>
+      {% endif %}
+    </div>
+    <div id="uploadProgress" class="d-none mt-2">
+      <div class="spinner-border spinner-border-sm me-1 text-primary"></div>
+      <span class="small text-muted">Uploading and extracting text...</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ 4 DRAFT PROMPT CARDS ═══════════════════════════ -->
+<h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-text-fill text-success me-2"></i>Draft Documents</h5>
+<p class="text-muted small mb-4">
+  Copy any prompt and paste into your AI tool — or click <strong>Generate with AI</strong>
+  to draft it directly and download as a Word document.
+</p>
+
+<div class="row g-4">
+  {% set doc_icons = {'response': 'bi-envelope-paper-fill', 'grounds': 'bi-list-ol', 'facts': 'bi-journal-text', 'detailed': 'bi-file-richtext-fill'} %}
+  {% set doc_colors = {'response': '#2563eb', 'grounds': '#0D6238', 'facts': '#B45309', 'detailed': '#6B21A8'} %}
+
+  {% for dt in doc_types %}
+  {% set prompt_val = case['built_prompt_' ~ dt] %}
+  {% set docx_attr = dt ~ '_docx_path' %}
+  {% set docx_val = case[docx_attr] %}
+  {% set color = doc_colors[dt] %}
+
+  <div class="col-md-6">
+    <div class="card h-100 border-0 shadow-sm" id="card_{{ dt }}">
+      <!-- Card Header -->
+      <div class="card-header d-flex justify-content-between align-items-center py-3"
+           style="background:{{ color }}15; border-left: 4px solid {{ color }};">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi {{ doc_icons[dt] }}" style="color:{{ color }};font-size:1.2rem;"></i>
+          <strong style="color:{{ color }};">{{ doc_labels[dt] }}</strong>
+        </div>
+        <!-- Status badge -->
+        <span id="status_{{ dt }}" class="badge
+          {% if docx_val %}bg-success{% elif prompt_val %}bg-primary{% else %}bg-light text-dark{% endif %}">
+          {% if docx_val %}Generated{% elif prompt_val %}Ready{% else %}Not Built{% endif %}
+        </span>
+      </div>
+
+      <div class="card-body d-flex flex-column gap-3">
+        {% if prompt_val %}
+        <!-- Prompt textarea (editable) -->
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label small fw-semibold mb-0">Prompt (editable)</label>
+            <div class="d-flex gap-1">
+              <button class="btn btn-outline-secondary btn-sm py-0" onclick="copyPrompt('prompt_{{ dt }}', this)">
+                <i class="bi bi-clipboard me-1"></i>Copy
+              </button>
+              <button class="btn btn-outline-primary btn-sm py-0"
+                      onclick="downloadPromptWord('{{ dt }}', '{{ case.id }}', this)">
+                <i class="bi bi-file-earmark-word me-1"></i>Download Word
+              </button>
+            </div>
+          </div>
+          <textarea id="prompt_{{ dt }}" class="form-control font-monospace"
+                    rows="7" style="font-size:0.73rem;resize:vertical;">{{ prompt_val }}</textarea>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="d-flex flex-wrap gap-2 mt-auto">
+          <!-- Generate with AI -->
+          <button id="genBtn_{{ dt }}" class="btn btn-sm fw-semibold text-white"
+                  style="background:{{ color }};"
+                  onclick="generateDoc('{{ dt }}', '{{ case.id }}')">
+            <i class="bi bi-cpu me-1"></i>Generate with AI
+          </button>
+
+          <!-- Download .docx (shown when ready) — always re-renders formatted version -->
+          {% if docx_val %}
+          <a id="dlBtn_{{ dt }}"
+             href="{{ url_for('lit_documents.download_formatted_doc', case_id=case.id, doc_type=dt) }}"
+             class="btn btn-success btn-sm fw-semibold">
+            <i class="bi bi-file-earmark-word me-1"></i>Download .docx
+          </a>
+          {% else %}
+          <a id="dlBtn_{{ dt }}" href="#" class="btn btn-success btn-sm fw-semibold d-none">
+            <i class="bi bi-file-earmark-word me-1"></i>Download .docx
+          </a>
+          {% endif %}
+        </div>
+
+        <!-- Generation progress bar (hidden initially) -->
+        <div id="progress_{{ dt }}" class="d-none">
+          <div class="d-flex align-items-center gap-2 text-muted small mb-1">
+            <div class="spinner-border spinner-border-sm"></div>
+            <span>AI is drafting the document… this may take 30–60 seconds</span>
+          </div>
+          <div class="progress" style="height:4px;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated w-100"
+                 style="background:{{ color }};"></div>
+          </div>
+        </div>
+
+        {% else %}
+        <div class="text-center text-muted py-4 flex-fill d-flex flex-column align-items-center justify-content-center">
+          <i class="bi bi-hourglass d-block fs-2 mb-2"></i>
+          <p class="mb-2 small">Prompt not built yet.</p>
+          <form method="POST" action="{{ url_for('lit_documents.build_prompts', case_id=case.id) }}">
+            <button type="submit" class="btn btn-outline-primary btn-sm">Build Prompt</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Case Law References -->
+{% if case.references %}
+<div class="card mt-4 border-0 shadow-sm">
+  <div class="card-header fw-semibold">
+    <i class="bi bi-journals me-2 text-info"></i>Case Law References Downloaded
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 table-sm">
+        <thead class="table-light">
+          <tr><th>Citation</th><th>Download</th></tr>
+        </thead>
+        <tbody>
+          {% for ref in case.references %}
+          <tr>
+            <td class="small" style="word-break:break-word;">{{ ref.citation }}</td>
+            <td>
+              {% if ref.file_path %}
+              <a href="{{ url_for('lit_references.download_reference', ref_id=ref.id) }}"
+                 class="btn btn-xs btn-outline-secondary btn-sm">
+                <i class="bi bi-download"></i>
+              </a>
+              {% else %}<span class="text-muted small">—</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Copy prompt to clipboard ──────────────────────────────────────
+function copyPrompt(id, btn) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.value).then(() => {
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Copied!';
+    btn.classList.add('btn-success');
+    btn.classList.remove('btn-outline-secondary');
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.classList.remove('btn-success');
+      btn.classList.add('btn-outline-secondary');
+    }, 2000);
+  });
+}
+
+// ── Generate document via AJAX + poll for completion ─────────────
+function generateDoc(docType, caseId) {
+  const prompt = document.getElementById(`prompt_${docType}`).value;
+  const genBtn  = document.getElementById(`genBtn_${docType}`);
+  const progress = document.getElementById(`progress_${docType}`);
+  const statusBadge = document.getElementById(`status_${docType}`);
+  const dlBtn  = document.getElementById(`dlBtn_${docType}`);
+
+  genBtn.disabled = true;
+  genBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Starting…';
+  progress.classList.remove('d-none');
+
+  // POST to trigger generation
+  const form = new FormData();
+  form.append('prompt', prompt);
+
+  fetch(`/litigation/documents/${caseId}/generate/${docType}`, {method:'POST', body: form})
+    .then(() => {
+      genBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Generating…';
+      statusBadge.className = 'badge bg-warning text-dark';
+      statusBadge.textContent = 'Generating…';
+      pollStatus(docType, caseId);
+    })
+    .catch(err => {
+      console.error(err);
+      genBtn.disabled = false;
+      genBtn.innerHTML = '<i class="bi bi-cpu me-1"></i>Generate with AI';
+      progress.classList.add('d-none');
+      alert('Failed to start generation. Please try again.');
+    });
+}
+
+function pollStatus(docType, caseId) {
+  const interval = setInterval(async () => {
+    try {
+      const resp = await fetch(`/litigation/documents/${caseId}/generate/${docType}/status`);
+      const data = await resp.json();
+
+      if (data.ready && data.docx_path) {
+        clearInterval(interval);
+        // Update UI
+        document.getElementById(`genBtn_${docType}`).disabled = false;
+        document.getElementById(`genBtn_${docType}`).innerHTML = '<i class="bi bi-cpu me-1"></i>Regenerate';
+        document.getElementById(`progress_${docType}`).classList.add('d-none');
+
+        const statusBadge = document.getElementById(`status_${docType}`);
+        statusBadge.className = 'badge bg-success';
+        statusBadge.textContent = 'Generated ✓';
+
+        // Show download button — use formatted download route
+        const dlBtn = document.getElementById(`dlBtn_${docType}`);
+        dlBtn.href = `/litigation/documents/${caseId}/download/${docType}`;
+        dlBtn.classList.remove('d-none');
+
+        // Flash success message
+        showToast(`${docType.charAt(0).toUpperCase() + docType.slice(1)} document ready! Click Download.`, 'success');
+      }
+    } catch(e) {
+      console.error('Poll error:', e);
+    }
+  }, 5000); // poll every 5 seconds
+}
+
+// ── Save Facts & Submissions ──────────────────────────────────────
+async function saveFacts(btn) {
+  const text = document.getElementById('factsTextarea').value;
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving…';
+  btn.disabled = true;
+  try {
+    await fetch(`/litigation/qa/{{ case.id }}/save-facts`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({facts: text}),
+    });
+    btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Saved!';
+    btn.classList.replace('btn-light','btn-success');
+    setTimeout(() => { btn.innerHTML = orig; btn.classList.replace('btn-success','btn-light'); btn.disabled=false; }, 2000);
+  } catch(e) { btn.innerHTML = orig; btn.disabled = false; }
+}
+
+// ── Download prompt as Word document ─────────────────────────────
+function downloadPromptWord(docType, caseId, btn) {
+  const promptText = document.getElementById(`prompt_${docType}`).value;
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>…';
+  btn.disabled = true;
+
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = `/litigation/documents/${caseId}/prompt/${docType}/download-word`;
+  form.style.display = 'none';
+
+  const input = document.createElement('input');
+  input.type = 'hidden';
+  input.name = 'prompt';
+  input.value = promptText;
+  form.appendChild(input);
+
+  document.body.appendChild(form);
+  form.submit();
+  document.body.removeChild(form);
+
+  setTimeout(() => {
+    btn.innerHTML = orig;
+    btn.disabled = false;
+  }, 2000);
+}
+
+// ── Upload additional documents ───────────────────────────────────
+async function uploadAdditionalDocs(input) {
+  const files = input.files;
+  if (!files.length) return;
+  const progress = document.getElementById('uploadProgress');
+  const noMsg = document.getElementById('noDocsMsg');
+  const list = document.getElementById('additionalDocsList');
+  progress.classList.remove('d-none');
+
+  for (const file of files) {
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const resp = await fetch(`/litigation/documents/{{ case.id }}/additional-docs/upload`, {method:'POST', body:fd});
+      const data = await resp.json();
+      if (data.error) { showToast(data.error, 'danger'); continue; }
+      if (noMsg) noMsg.remove();
+      const div = document.createElement('div');
+      div.className = 'd-flex align-items-center gap-2 p-2 border rounded mb-1 bg-light';
+      div.id = `adoc_${data.id}`;
+      div.innerHTML = `
+        <i class="bi bi-file-earmark-text text-primary"></i>
+        <span class="small flex-fill text-truncate" title="${data.filename}">${data.filename}</span>
+        <span class="badge bg-secondary small">${data.chars} chars</span>
+        <button class="btn btn-sm btn-outline-danger py-0 px-1" title="Remove"
+                onclick="deleteAdditionalDoc({{ case.id }}, ${data.id})">
+          <i class="bi bi-x"></i>
+        </button>`;
+      list.appendChild(div);
+      showToast(`${data.filename} uploaded (${data.chars} chars extracted)`, 'success');
+    } catch(e) {
+      showToast(`Failed to upload ${file.name}`, 'danger');
+    }
+  }
+  progress.classList.add('d-none');
+  input.value = '';
+}
+
+async function deleteAdditionalDoc(caseId, docId) {
+  if (!confirm('Remove this document from the case?')) return;
+  const resp = await fetch(`/litigation/documents/${caseId}/additional-docs/${docId}/delete`, {method:'POST'});
+  const data = await resp.json();
+  if (data.deleted) {
+    const el = document.getElementById(`adoc_${docId}`);
+    if (el) el.remove();
+    const list = document.getElementById('additionalDocsList');
+    if (!list.querySelector('[id^="adoc_"]')) {
+      list.innerHTML = '<div id="noDocsMsg" class="text-muted small fst-italic">No additional documents uploaded yet.</div>';
+    }
+    showToast('Document removed', 'info');
+  }
+}
+
+// ── Toast notification ────────────────────────────────────────────
+function showToast(message, type='info') {
+  const container = document.getElementById('toastContainer') || (() => {
+    const c = document.createElement('div');
+    c.id = 'toastContainer';
+    c.className = 'position-fixed bottom-0 end-0 p-3';
+    c.style.zIndex = '9999';
+    document.body.appendChild(c);
+    return c;
+  })();
+
+  const toast = document.createElement('div');
+  toast.className = `toast align-items-center text-bg-${type} border-0 show`;
+  toast.setAttribute('role', 'alert');
+  toast.innerHTML = `
+    <div class="d-flex">
+      <div class="toast-body fw-semibold">${message}</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto"
+              onclick="this.closest('.toast').remove()"></button>
+    </div>`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 6000);
+}
+</script>
+{% endblock %}

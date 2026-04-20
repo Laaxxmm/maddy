@@ -1,0 +1,74 @@
+{% extends "nobrokerhood/base.html" %}
+{% block title %}Settings - NoBrokerHood{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-gear"></i> Settings</h2>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card section-card">
+            <div class="card-header">
+                <i class="bi bi-shield-lock"></i> NoBrokerHood Credentials
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Society Name</label>
+                        <input type="text" name="society_name" class="form-control"
+                               value="{{ settings.society_name or '' }}"
+                               placeholder="e.g. Prestige Lakeside Habitat">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">NoBrokerHood Username / Email / Phone</label>
+                        <input type="text" name="nbh_username" class="form-control"
+                               value="{{ settings.nbh_username or '' }}"
+                               placeholder="Your login email or phone number">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password</label>
+                        <input type="password" name="nbh_password" class="form-control"
+                               placeholder="{% if has_password %}(saved — enter new to change){% else %}Enter your NoBrokerHood password{% endif %}">
+                        <small class="text-muted">Stored encrypted using Fernet symmetric encryption.</small>
+                    </div>
+
+                    <hr>
+
+                    <h6 class="fw-bold mb-3"><i class="bi bi-clock"></i> Auto-Scrape Schedule</h6>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" name="auto_scrape_enabled" class="form-check-input" id="autoScrape"
+                               {% if settings.auto_scrape_enabled %}checked{% endif %}>
+                        <label class="form-check-label" for="autoScrape">Enable automatic scraping</label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Scrape Frequency (hours)</label>
+                        <input type="number" name="scrape_frequency_hours" class="form-control" min="1" max="168"
+                               value="{{ settings.scrape_frequency_hours or 24 }}">
+                        <small class="text-muted">How often to automatically fetch data from NoBrokerHood.</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i> Save Settings
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card section-card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> Help
+            </div>
+            <div class="card-body small">
+                <p><strong>Credentials</strong> are stored encrypted and used only to login to NoBrokerHood for data extraction.</p>
+                <p><strong>Auto-scrape</strong> runs in the background at your configured interval while the app is running.</p>
+                <p>You can also manually trigger a scrape from the <a href="{{ url_for('nbh_scraper.index') }}">Scraper page</a>.</p>
+                <hr>
+                <p class="text-muted mb-0">Alternatively, download CSV/PDF reports from NoBrokerHood and upload them via the <a href="{{ url_for('nbh_upload.index') }}">Upload page</a>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

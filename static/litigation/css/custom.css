@@ -1,0 +1,406 @@
+/* ============================================
+   Litigation Tool — Modern Dashboard Theme
+   ============================================ */
+
+/* ── Reset & Base ── */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f0f2f5;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* ── Layout Wrapper ── */
+#wrapper {
+  display: flex;
+  min-height: 100vh;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* ── Sidebar ── */
+#sidebar {
+  width: 240px;
+  min-width: 240px;
+  max-width: 240px;
+  min-height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 100;
+  background: linear-gradient(180deg, #1a1f36 0%, #252b48 100%);
+  border-right: 1px solid rgba(255,255,255,0.05);
+  padding: 20px 16px;
+}
+
+#sidebar .sidebar-brand {
+  padding: 8px 4px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding-bottom: 20px;
+}
+
+#sidebar .nav-link {
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 4px;
+  transition: all 0.2s ease;
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.7) !important;
+}
+
+#sidebar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff !important;
+  transform: translateX(2px);
+}
+
+#sidebar .active-link {
+  background: rgba(99, 132, 255, 0.2) !important;
+  color: #8fa8ff !important;
+  font-weight: 600;
+}
+
+#sidebar .sidebar-footer {
+  position: absolute;
+  bottom: 20px;
+  left: 16px;
+  right: 16px;
+}
+
+/* ── Page Content ── */
+#page-content {
+  margin-left: 240px;
+  flex: 1;
+  min-height: 100vh;
+  background: #f0f2f5;
+  padding: 24px 32px;
+  min-width: 0;
+  max-width: calc(100vw - 240px);
+  overflow-x: hidden;
+}
+
+/* ── Cards ── */
+.card {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  background: #fff;
+  transition: box-shadow 0.2s ease;
+  overflow: hidden;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.card-header {
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+  padding: 14px 20px;
+  font-size: 0.9rem;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+/* ── Stat Cards ── */
+.stat-card {
+  border-radius: 12px;
+  border: none;
+  padding: 20px;
+  text-align: center;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+}
+
+.stat-card .stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stat-card .stat-label {
+  font-size: 0.8rem;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+
+/* ── Tables ── */
+.table {
+  margin-bottom: 0;
+}
+
+.table th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  font-weight: 600;
+  border-bottom: 2px solid #e5e7eb;
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 10px 12px;
+  vertical-align: middle;
+  font-size: 0.88rem;
+  border-color: #f3f4f6;
+}
+
+.table-hover tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* ── Badges ── */
+.badge {
+  font-weight: 500;
+  font-size: 0.72rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+/* ── Buttons ── */
+.btn {
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.btn-primary {
+  background: #4f6af5;
+  border-color: #4f6af5;
+}
+
+.btn-primary:hover {
+  background: #3d56d4;
+  border-color: #3d56d4;
+  transform: translateY(-1px);
+}
+
+.btn-success {
+  background: #10b981;
+  border-color: #10b981;
+}
+
+.btn-info {
+  background: #3b82f6;
+  border-color: #3b82f6;
+}
+
+.btn-outline-danger {
+  border-radius: 8px;
+}
+
+.btn-xs {
+  padding: 2px 6px;
+  font-size: 0.75rem;
+}
+
+/* ── Accordion ── */
+.accordion-item {
+  border: none;
+  border-radius: 12px !important;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+
+.accordion-button {
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 14px 20px;
+  border-radius: 12px !important;
+}
+
+.accordion-button:not(.collapsed) {
+  background: #eef2ff;
+  color: #4f6af5;
+  box-shadow: none;
+}
+
+.accordion-body {
+  padding: 16px 20px;
+}
+
+/* ── Breadcrumb ── */
+.breadcrumb {
+  background: none;
+  padding: 0;
+  margin-bottom: 0;
+  font-size: 0.85rem;
+}
+
+.breadcrumb-item a {
+  color: #4f6af5;
+  text-decoration: none;
+}
+
+/* ── Flash Messages ── */
+.alert {
+  border-radius: 10px;
+  border: none;
+  font-size: 0.88rem;
+  padding: 12px 20px;
+}
+
+/* ── Page Headings ── */
+h2, h3 {
+  font-weight: 700;
+  color: #1f2937;
+}
+
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.25rem; }
+
+/* ── Summary Content (notice detail) ── */
+.summary-content {
+  max-width: 100%;
+  overflow-x: hidden;
+  line-height: 1.7;
+  font-size: 0.9rem;
+}
+
+.summary-content,
+.summary-content * {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.summary-content h5 {
+  font-size: 1rem;
+  margin-top: 20px !important;
+  padding-bottom: 6px !important;
+}
+
+.summary-content p,
+.summary-content div {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* ── Forms ── */
+.form-control, .form-select {
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #4f6af5;
+  box-shadow: 0 0 0 3px rgba(79,106,245,0.15);
+}
+
+.form-label {
+  font-size: 0.85rem;
+  color: #374151;
+}
+
+/* ── Upload Card ── */
+.upload-zone {
+  border: 2px dashed #d1d5db;
+  border-radius: 12px;
+  padding: 40px;
+  text-align: center;
+  background: #fafbfc;
+  transition: all 0.2s ease;
+}
+
+.upload-zone:hover {
+  border-color: #4f6af5;
+  background: #f0f4ff;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c7d0;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a7b0;
+}
+
+/* ── Misc ── */
+.text-nowrap {
+  white-space: nowrap;
+}
+
+code {
+  background: #f3f4f6;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  color: #4f6af5;
+}
+
+/* ── Font monospace ── */
+.font-monospace {
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+/* ── Spinner overlay ── */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  #sidebar {
+    width: 60px;
+    min-width: 60px;
+    max-width: 60px;
+    padding: 16px 8px;
+  }
+  #sidebar .sidebar-brand span,
+  #sidebar .nav-link span,
+  #sidebar .sidebar-footer,
+  #sidebar hr {
+    display: none;
+  }
+  #sidebar .nav-link {
+    text-align: center;
+    padding: 10px;
+  }
+  #sidebar .nav-link i {
+    margin: 0 !important;
+    font-size: 1.2rem;
+  }
+  #page-content {
+    margin-left: 60px;
+    max-width: calc(100vw - 60px);
+    padding: 16px;
+  }
+}

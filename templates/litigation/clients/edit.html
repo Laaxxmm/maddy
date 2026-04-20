@@ -1,0 +1,129 @@
+{% extends "litigation/base.html" %}
+{% block title %}Edit {{ client.name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <h2 class="mb-4"><i class="bi bi-pencil-fill text-warning me-2"></i>Edit Client</h2>
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <form method="POST">
+
+          <!-- ── CLIENT IDENTITY ─────────────────────────────── -->
+          <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
+            <i class="bi bi-person-badge me-1"></i>Client Identity
+          </h6>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Client Name</label>
+            <input type="text" name="name" class="form-control" value="{{ client.name }}" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">PAN</label>
+            <input type="text" class="form-control text-uppercase bg-light" value="{{ client.pan }}" disabled>
+            <div class="form-text">PAN cannot be changed after creation.</div>
+          </div>
+
+          <div class="mb-4 form-check">
+            <input type="checkbox" name="is_active" id="isActive" class="form-check-input"
+                   {% if client.is_active %}checked{% endif %}>
+            <label class="form-check-label" for="isActive">Active Client</label>
+          </div>
+
+          <!-- ── IT PORTAL LOGIN ─────────────────────────────── -->
+          <h6 class="fw-bold text-success border-bottom pb-2 mb-3">
+            <i class="bi bi-shield-lock me-1"></i>Income Tax Portal Login
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:0.7rem;">Used for auto-sync</span>
+          </h6>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Portal Username</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-person-fill text-muted"></i></span>
+              <input type="text" name="portal_username" class="form-control"
+                     value="{{ client.portal_username or '' }}"
+                     placeholder="Usually the PAN number"
+                     autocomplete="off">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Portal Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-lock-fill text-muted"></i></span>
+              <input type="password" name="portal_password" id="portalPassword"
+                     class="form-control" autocomplete="new-password"
+                     placeholder="{% if client.portal_password_enc %}Leave blank to keep existing password{% else %}Enter IT portal password{% endif %}">
+              <button class="btn btn-outline-secondary" type="button"
+                      onclick="togglePassword()" title="Show/hide">
+                <i class="bi bi-eye" id="eyeIcon"></i>
+              </button>
+            </div>
+            {% if client.portal_password_enc %}
+            <div class="form-text text-success">
+              <i class="bi bi-shield-check me-1"></i>Password saved (encrypted). Leave blank to keep unchanged.
+            </div>
+            {% else %}
+            <div class="form-text text-muted">No password saved yet.</div>
+            {% endif %}
+          </div>
+
+          <!-- OTP strategy -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">OTP Handling</label>
+            <select name="otp_strategy" class="form-select" id="otpStrategy"
+                    onchange="toggleOtpEmail(this.value)">
+              <option value="manual" {% if client.otp_strategy == 'manual' %}selected{% endif %}>
+                Manual — I will enter OTP when prompted
+              </option>
+              <option value="email" {% if client.otp_strategy == 'email' %}selected{% endif %}>
+                Email — Read OTP from client's email (IMAP)
+              </option>
+            </select>
+          </div>
+
+          <div class="mb-4" id="otpEmailRow"
+               style="display:{% if client.otp_strategy == 'email' %}block{% else %}none{% endif %};">
+            <label class="form-label fw-semibold">Client's OTP Email</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-envelope-fill text-muted"></i></span>
+              <input type="email" name="otp_email" class="form-control"
+                     value="{{ client.otp_email or '' }}"
+                     placeholder="client@example.com">
+            </div>
+          </div>
+
+          <!-- ── SUBMIT ───────────────────────────────────────── -->
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-save me-1"></i>Save Changes
+            </button>
+            <a href="{{ url_for('lit_clients.client_detail', client_id=client.id) }}" class="btn btn-outline-secondary">
+              Cancel
+            </a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePassword() {
+  const inp = document.getElementById('portalPassword');
+  const icon = document.getElementById('eyeIcon');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.className = 'bi bi-eye-slash';
+  } else {
+    inp.type = 'password';
+    icon.className = 'bi bi-eye';
+  }
+}
+
+function toggleOtpEmail(val) {
+  document.getElementById('otpEmailRow').style.display = val === 'email' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

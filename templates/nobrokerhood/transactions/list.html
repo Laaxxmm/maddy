@@ -1,0 +1,104 @@
+{% extends "nobrokerhood/base.html" %}
+{% block title %}Transactions - NoBrokerHood{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-receipt"></i> Transactions</h2>
+    <span class="badge bg-secondary">{{ transactions | length }} records</span>
+</div>
+
+<!-- Filters -->
+<div class="card section-card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Date From</label>
+                <input type="date" name="date_from" class="form-control form-control-sm" value="{{ filters.date_from }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Date To</label>
+                <input type="date" name="date_to" class="form-control form-control-sm" value="{{ filters.date_to }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Type</label>
+                <select name="type" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    <option value="income" {% if filters.type == 'income' %}selected{% endif %}>Income</option>
+                    <option value="expense" {% if filters.type == 'expense' %}selected{% endif %}>Expense</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Category</label>
+                <select name="category" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if filters.category == cat.id|string %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Search</label>
+                <input type="text" name="q" class="form-control form-control-sm" value="{{ filters.q }}" placeholder="Description...">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary btn-sm w-100">
+                    <i class="bi bi-funnel"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Transaction Table -->
+<div class="card section-card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-tracker mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Type</th>
+                        <th>Category</th>
+                        <th>Member / Unit</th>
+                        <th>Payment Mode</th>
+                        <th>Reference</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for txn in transactions %}
+                    <tr>
+                        <td class="text-nowrap">{{ txn.date.strftime('%d-%m-%Y') }}</td>
+                        <td>{{ txn.description[:50] }}{% if txn.description|length > 50 %}...{% endif %}</td>
+                        <td>
+                            <span class="badge {% if txn.type == 'income' %}badge-income{% else %}badge-expense{% endif %}">
+                                {{ txn.type | capitalize }}
+                            </span>
+                        </td>
+                        <td>{{ txn.category.name if txn.category else '-' }}</td>
+                        <td>
+                            {% if txn.member_name %}{{ txn.member_name }}{% endif %}
+                            {% if txn.unit_number %}<small class="text-muted">({{ txn.unit_number }})</small>{% endif %}
+                            {% if not txn.member_name and not txn.unit_number %}-{% endif %}
+                        </td>
+                        <td>{{ txn.payment_mode or '-' }}</td>
+                        <td>{{ txn.reference_no or '-' }}</td>
+                        <td class="text-end fw-semibold {% if txn.type == 'income' %}text-success{% else %}text-danger{% endif %}">
+                            {{ txn.amount | inr }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not transactions %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            No transactions found. Try adjusting the filters or <a href="{{ url_for('nbh_upload.index') }}">upload data</a>.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "litigation/base.html" %}
+{% block title %}Upload Notice — {{ client.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('lit_clients.list_clients') }}">Clients</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('lit_clients.client_detail', client_id=client.id) }}">{{ client.name }}</a></li>
+    <li class="breadcrumb-item active">Upload Notice</li>
+  </ol>
+</nav>
+
+<h3 class="mb-4"><i class="bi bi-upload text-primary me-2"></i>Upload Notice / Order</h3>
+
+<div class="card">
+  <div class="card-body">
+    <form method="POST" enctype="multipart/form-data">
+      <!-- File Upload -->
+      <div class="mb-3">
+        <label for="notice_file" class="form-label fw-semibold">PDF Document <span class="text-danger">*</span></label>
+        <input type="file" class="form-control" id="notice_file" name="notice_file" accept=".pdf" required>
+        <div class="form-text">Upload the notice or order PDF file.</div>
+      </div>
+
+      <div class="row">
+        <!-- Assessment Year -->
+        <div class="col-md-4 mb-3">
+          <label for="assessment_year" class="form-label fw-semibold">Assessment Year <span class="text-danger">*</span></label>
+          <select class="form-select" id="assessment_year" name="assessment_year" required>
+            <option value="">Select AY</option>
+            {% for ay in ay_options %}
+            <option value="{{ ay }}" {% if form.get('assessment_year') == ay %}selected{% endif %}>{{ ay }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Section -->
+        <div class="col-md-4 mb-3">
+          <label for="section" class="form-label fw-semibold">Section</label>
+          <input type="text" class="form-control" id="section" name="section"
+                 value="{{ form.get('section', '') }}"
+                 placeholder="e.g. 143(1), 148, 270A, 271(1)(c)">
+          <div class="form-text">Income Tax Act section under which the notice is issued.</div>
+        </div>
+
+        <!-- Notice Type -->
+        <div class="col-md-4 mb-3">
+          <label for="notice_type" class="form-label fw-semibold">Type</label>
+          <select class="form-select" id="notice_type" name="notice_type">
+            <option value="Notice" {% if form.get('notice_type') == 'Notice' %}selected{% endif %}>Notice</option>
+            <option value="Order" {% if form.get('notice_type') == 'Order' %}selected{% endif %}>Order</option>
+            <option value="Intimation" {% if form.get('notice_type') == 'Intimation' %}selected{% endif %}>Intimation</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- Issued Date -->
+        <div class="col-md-4 mb-3">
+          <label for="issued_date" class="form-label fw-semibold">Issued Date</label>
+          <input type="date" class="form-control" id="issued_date" name="issued_date"
+                 value="{{ form.get('issued_date', '') }}">
+        </div>
+
+        <!-- Due Date -->
+        <div class="col-md-4 mb-3">
+          <label for="due_date" class="form-label fw-semibold">Due Date / Response Deadline</label>
+          <input type="date" class="form-control" id="due_date" name="due_date"
+                 value="{{ form.get('due_date', '') }}">
+        </div>
+
+        <!-- Demand Amount -->
+        <div class="col-md-4 mb-3">
+          <label for="demand_amount" class="form-label fw-semibold">Demand Amount (₹)</label>
+          <input type="number" class="form-control" id="demand_amount" name="demand_amount"
+                 value="{{ form.get('demand_amount', '') }}" step="0.01" min="0"
+                 placeholder="e.g. 150000">
+        </div>
+      </div>
+
+      <hr>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-upload me-1"></i>Upload &amp; Process
+        </button>
+        <a href="{{ url_for('lit_clients.client_detail', client_id=client.id) }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+
+      <div class="alert alert-info mt-3 mb-0">
+        <i class="bi bi-info-circle me-1"></i>
+        After upload, the PDF text will be extracted and an AI summary with <strong>issues</strong> and
+        <strong>action points</strong> will be generated automatically.
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

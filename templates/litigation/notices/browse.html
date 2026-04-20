@@ -1,0 +1,154 @@
+{% extends "litigation/base.html" %}
+{% block title %}All Notices{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-folder2-open text-primary me-2"></i>All Notices &amp; Orders</h2>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-value text-primary">{{ total_notices }}</div>
+      <div class="stat-label">Total Notices</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-value text-info">{{ total_clients }}</div>
+      <div class="stat-label">Clients</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-value text-warning">{{ pending_summaries }}</div>
+      <div class="stat-label">Pending Summaries</div>
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+  <div class="card-body py-3">
+    <form method="GET" class="row g-2 align-items-end">
+      <!-- Live search bar spans full width on top -->
+      <div class="col-12 mb-1">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0">
+            <i class="bi bi-search text-muted"></i>
+          </span>
+          <input type="text" id="quickSearch" name="q" value="{{ q_filter or '' }}"
+                 class="form-control border-start-0 ps-0"
+                 placeholder="Search by party name or PAN…" autocomplete="off">
+          {% if q_filter %}
+          <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('quickSearch').value='';this.closest('form').submit();">
+            <i class="bi bi-x-lg"></i>
+          </button>
+          {% endif %}
+        </div>
+      </div>
+      <!-- Dropdown filters below -->
+      <div class="col-md-3">
+        <label class="form-label small mb-1">Party Name</label>
+        <select class="form-select form-select-sm" name="client">
+          <option value="">All Clients</option>
+          {% for c in all_clients %}
+          <option value="{{ c.name }}" {% if client_filter == c.name %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1">Assessment Year</label>
+        <select class="form-select form-select-sm" name="ay">
+          <option value="">All Years</option>
+          {% for ay in all_ays %}
+          <option value="{{ ay }}" {% if ay_filter == ay %}selected{% endif %}>{{ ay }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1">Section</label>
+        <select class="form-select form-select-sm" name="section">
+          <option value="">All Sections</option>
+          {% for sec in all_sections %}
+          <option value="{{ sec }}" {% if section_filter == sec %}selected{% endif %}>{{ sec }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm flex-fill">
+          <i class="bi bi-funnel me-1"></i>Filter
+        </button>
+        <a href="{{ url_for('lit_notices.browse_notices') }}" class="btn btn-outline-secondary btn-sm">Clear</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Notices table -->
+{% if notices %}
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Party Name</th>
+          <th>PAN</th>
+          <th>AY</th>
+          <th>Section</th>
+          <th>Type</th>
+          <th>Date</th>
+          <th>Demand</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for notice in notices %}
+        <tr>
+          <td style="max-width:180px;" class="text-truncate">
+            <a href="{{ url_for('lit_clients.client_detail', client_id=notice.client_id) }}" class="text-decoration-none">
+              {{ notice.client.name }}
+            </a>
+          </td>
+          <td><code>{{ notice.client.pan }}</code></td>
+          <td class="text-nowrap">{{ notice.assessment_year }}</td>
+          <td><span class="badge bg-info text-dark">{{ notice.section or '-' }}</span></td>
+          <td><span class="badge bg-secondary">{{ notice.notice_type or 'Notice' }}</span></td>
+          <td class="small text-nowrap">{{ notice.issued_date.strftime('%d %b %Y') if notice.issued_date else '-' }}</td>
+          <td class="text-nowrap">{{ '%.0f'|format(notice.demand_amount) if notice.demand_amount else '-' }}</td>
+          <td>
+            {% if notice.case %}
+              <span class="badge bg-{{ 'success' if notice.case.status == 'generated' else 'info' }}">
+                {{ notice.case.status | title }}
+              </span>
+            {% elif notice.summary %}
+              <span class="badge bg-info">Summarised</span>
+            {% else %}
+              <span class="badge bg-light text-dark border">New</span>
+            {% endif %}
+          </td>
+          <td class="text-nowrap">
+            <a href="{{ url_for('lit_notices.notice_detail', notice_id=notice.id) }}" class="btn btn-outline-primary btn-sm me-1">View</a>
+            <form method="POST" action="{{ url_for('lit_notices.delete_notice', notice_id=notice.id) }}" class="d-inline"
+                  onsubmit="return confirm('Delete this notice?')">
+              <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-5">
+    <i class="bi bi-inbox fs-1 d-block mb-2 text-muted"></i>
+    {% if client_filter or ay_filter or section_filter %}
+    <p class="text-muted">No notices match the selected filters.</p>
+    {% else %}
+    <p class="text-muted">No notices uploaded yet. Go to a client's page to upload notices.</p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "vcfo/base.html" %}
+{% block title %}Edit {{ client.name }} - VCFO Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-pencil"></i> Edit Client</h2>
+    <a href="{{ url_for('vcfo_clients.detail', client_id=client.id) }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="card section-card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('vcfo_clients.edit_client', client_id=client.id) }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Client Name <span class="text-danger">*</span></label>
+                    <input type="text" name="name" class="form-control" required value="{{ client.name }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label fw-semibold">PAN <span class="text-danger">*</span></label>
+                    <input type="text" name="pan" class="form-control" required maxlength="10" value="{{ client.pan }}" style="text-transform:uppercase">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label fw-semibold">GSTIN</label>
+                    <input type="text" name="gstin" class="form-control" maxlength="15" value="{{ client.gstin or '' }}" style="text-transform:uppercase">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-semibold">Entity Type</label>
+                    <select name="entity_type" class="form-select">
+                        <option value="">-- Select --</option>
+                        {% for et in ["Pvt Ltd", "LLP", "Proprietorship", "Partnership", "Public Ltd", "Trust", "HUF", "AOP/BOI"] %}
+                        <option value="{{ et }}" {% if client.entity_type == et %}selected{% endif %}>{{ et }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-semibold">Financial Year</label>
+                    <input type="text" class="form-control" value="{{ client.financial_year }}" disabled>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-semibold">GST Filing Type</label>
+                    <select name="gst_filing_type" class="form-select">
+                        <option value="monthly" {% if client.gst_filing_type == 'monthly' %}selected{% endif %}>Monthly</option>
+                        <option value="quarterly" {% if client.gst_filing_type == 'quarterly' %}selected{% endif %}>Quarterly (QRMP)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-semibold">Contact Person</label>
+                    <input type="text" name="contact_person" class="form-control" value="{{ client.contact_person or '' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-semibold">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ client.email or '' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-semibold">Phone</label>
+                    <input type="text" name="phone" class="form-control" value="{{ client.phone or '' }}">
+                </div>
+            </div>
+
+            {% if users %}
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-semibold">Assign To</label>
+                    <select name="assigned_to" class="form-select">
+                        <option value="">-- Unassigned --</option>
+                        {% for user in users %}
+                        <option value="{{ user.id }}" {% if client.assigned_to == user.id %}selected{% endif %}>
+                            {{ user.username }} ({{ user.role }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Save Changes
+                </button>
+                <a href="{{ url_for('vcfo_clients.detail', client_id=client.id) }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "litigation/base.html" %}
+{% block title %}Bulk Upload Clients{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+
+    <div class="d-flex align-items-center mb-4 gap-2">
+      <a href="{{ url_for('lit_clients.list_clients') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <h2 class="mb-0"><i class="bi bi-file-earmark-arrow-up text-primary me-2"></i>Bulk Upload Clients</h2>
+    </div>
+
+    <!-- Instructions Card -->
+    <div class="card border-0 bg-light mb-4">
+      <div class="card-body py-3">
+        <h6 class="fw-bold mb-2"><i class="bi bi-info-circle text-primary me-1"></i>CSV Format Instructions</h6>
+        <p class="mb-2 small text-muted">Upload a <strong>.csv</strong> file with the following columns (first row = header, will be skipped):</p>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered mb-2" style="font-size:0.82rem;">
+            <thead class="table-primary">
+              <tr>
+                <th>Column</th>
+                <th>Required</th>
+                <th>Description</th>
+                <th>Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>name</code></td><td><span class="text-danger">Yes</span></td><td>Client / Party name</td><td>Ramesh Kumar Sharma</td></tr>
+              <tr><td><code>pan</code></td><td><span class="text-danger">Yes</span></td><td>10-character PAN number</td><td>ABCDE1234F</td></tr>
+              <tr><td><code>portal_username</code></td><td><span class="text-muted">No</span></td><td>IT portal login ID</td><td>ABCDE1234F</td></tr>
+              <tr><td><code>portal_password</code></td><td><span class="text-muted">No</span></td><td>IT portal password (encrypted on save)</td><td>MyPass@123</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <a href="{{ url_for('lit_clients.download_sample_csv') }}" class="btn btn-sm btn-outline-success">
+            <i class="bi bi-download me-1"></i>Download Sample CSV
+          </a>
+          <span class="text-muted small">— Fill and upload the sample file</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body p-4">
+        <form method="POST" enctype="multipart/form-data" id="bulkForm">
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Select CSV File <span class="text-danger">*</span></label>
+            <input type="file" name="csv_file" id="csvFile" class="form-control" accept=".csv" required>
+            <div class="form-text">Only .csv files accepted. Max 500 clients per upload.</div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4" id="uploadBtn">
+              <i class="bi bi-upload me-1"></i>Upload & Import
+            </button>
+            <a href="{{ url_for('lit_clients.list_clients') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Results -->
+    {% if results %}
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold">
+        <i class="bi bi-clipboard-check me-1"></i>Import Results
+      </div>
+      <div class="card-body p-0">
+
+        <!-- Summary Bar -->
+        <div class="row g-0 text-center border-bottom">
+          <div class="col-4 py-3 border-end">
+            <div class="fs-4 fw-bold text-success">{{ results.added }}</div>
+            <div class="small text-muted">Added</div>
+          </div>
+          <div class="col-4 py-3 border-end">
+            <div class="fs-4 fw-bold text-warning">{{ results.skipped }}</div>
+            <div class="small text-muted">Skipped (duplicate PAN)</div>
+          </div>
+          <div class="col-4 py-3">
+            <div class="fs-4 fw-bold text-danger">{{ results.errors }}</div>
+            <div class="small text-muted">Errors</div>
+          </div>
+        </div>
+
+        <!-- Row-by-row detail -->
+        {% if results.rows %}
+        <div class="table-responsive">
+          <table class="table table-sm mb-0" style="font-size:0.83rem;">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>PAN</th>
+                <th>Status</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in results.rows %}
+              <tr>
+                <td class="text-muted">{{ row.line }}</td>
+                <td>{{ row.name }}</td>
+                <td><code>{{ row.pan }}</code></td>
+                <td>
+                  {% if row.status == 'added' %}
+                    <span class="badge bg-success">Added</span>
+                  {% elif row.status == 'skipped' %}
+                    <span class="badge bg-warning text-dark">Skipped</span>
+                  {% else %}
+                    <span class="badge bg-danger">Error</span>
+                  {% endif %}
+                </td>
+                <td class="text-muted">{{ row.note }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+      </div>
+      {% if results.added > 0 %}
+      <div class="card-footer">
+        <a href="{{ url_for('lit_clients.list_clients') }}" class="btn btn-primary btn-sm">
+          <i class="bi bi-people-fill me-1"></i>View All Clients
+        </a>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+document.getElementById('bulkForm').addEventListener('submit', function() {
+  const btn = document.getElementById('uploadBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Importing...';
+});
+</script>
+{% endblock %}

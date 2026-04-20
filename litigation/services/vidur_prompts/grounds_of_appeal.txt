@@ -1,0 +1,88 @@
+You are an experienced Chartered Accountant specializing in tax litigation.
+I will provide you with an assessment order along with all relevant case details.
+Draft Grounds of Appeal to be filed before CIT(A) / ITAT.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+APPELLANT DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Name: [CLIENT_NAME]
+PAN: [PAN]
+Assessment Year: [ASSESSMENT_YEAR]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ORDER UNDER APPEAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Order Type: [ORDER_TYPE]
+Order Date: [ORDER_DATE]
+Passed By: [AUTHORITY]
+Section: [SECTION]
+Total Demand (Tax + Interest + Penalty): Rs. [DEMAND_AMOUNT]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ADDITIONS / DISALLOWANCES IN THE ORDER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[LEGAL_ISSUES]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FACTS OF THE CASE (from notice/order summary)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[NOTICE_SUMMARY]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PRACTITIONER'S FACTS & SUBMISSIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[FACTS_AND_SUBMISSIONS]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ADDITIONAL FACTS FROM Q&A
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[QA_ANSWERS]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DRAFT THE GROUNDS OF APPEAL USING THIS STRUCTURE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+REQUIREMENTS:
+Each ground must be:
+- Concise (2-4 sentences per ground)
+- Legally strong and precise
+- Independent — without detailed arguments or case law citations
+- Begin with: "That the learned Assessing Officer erred in law and on facts in..."
+
+1. GENERAL GROUNDS (applicable to all appeals):
+   - Ground: The order is bad in law and on facts and circumstances of the case
+   - Ground: Violation of principles of natural justice (if applicable — AO did not provide adequate opportunity of hearing)
+   - Ground: The order is passed without application of mind and is non-speaking to the extent of additions made
+
+2. JURISDICTIONAL GROUNDS (if applicable):
+   - Ground: Lack of jurisdiction to pass the order
+   - Ground: Notice was invalid / not properly served
+   - Ground: Approval of competent authority not obtained as required by law
+   - Ground: Notice / order is barred by limitation under the applicable provision
+
+3. ISSUE-WISE GROUNDS (separate set of grounds for EACH addition/disallowance):
+   For each issue, draft 2-3 independent grounds covering:
+   a. Legal ground — AO erred in law by invoking [section] when the conditions for its application are not satisfied
+   b. Factual ground — AO erred on facts since the evidence clearly demonstrates [position]
+   c. Alternative ground (Without Prejudice) — the quantum of addition is excessive and deserves reduction
+
+4. GROUNDS ON INTEREST AND PENALTY:
+   - Ground challenging levy of interest u/s 234A / 234B / 234C (consequential to tax demand)
+   - Ground challenging initiation of penalty proceedings u/s 270A / 271(1)(c) (no concealment / bona fide explanation exists)
+
+5. RESIDUAL GROUND:
+   "The appellant craves leave to add, alter, amend, or withdraw any of the grounds of appeal at or before the time of hearing."
+
+FORMATTING REQUIREMENTS:
+- Number grounds sequentially: 1, 2, 3...
+- Each ground should be concise and stand independently
+- Do NOT include explanations, arguments, or case law citations in the grounds
+- Use precise legal language
+- Address appeal to: Commissioner of Income Tax (Appeals) / ITAT (as applicable)
+- Begin with formal heading: "IN THE INCOME TAX APPELLATE TRIBUNAL / BEFORE THE COMMISSIONER OF INCOME TAX (APPEALS)"
+
+DRAFTING GUIDELINES:
+- Grounds are the foundation of the appeal — keep them broad enough to allow full argument later
+- Ensure every addition/disallowance has at least one separate ground
+- A good ground clearly identifies what the AO did wrong without explaining why
+- Do NOT include detailed submissions — that goes in the Written Submission

@@ -1,0 +1,118 @@
+{% extends "vcfo/base.html" %}
+{% block title %}Audit Tracker - {{ client.name }} - VCFO Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2><i class="bi bi-search"></i> Audit Tracker</h2>
+        <small class="text-muted">{{ client.name }} | FY {{ client.financial_year }}</small>
+    </div>
+    <a href="{{ url_for('vcfo_clients.detail', client_id=client.id) }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Client
+    </a>
+</div>
+
+<!-- Filter -->
+<div class="card section-card mb-3">
+    <div class="card-body py-2">
+        <form method="GET" class="row align-items-center g-2">
+            <div class="col-auto">
+                <label class="form-label mb-0 fw-semibold small">Status:</label>
+            </div>
+            <div class="col-auto">
+                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>All Statuses</option>
+                    <option value="Not Started" {% if current_status == 'Not Started' %}selected{% endif %}>Not Started</option>
+                    <option value="In Progress" {% if current_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Completed" {% if current_status == 'Completed' %}selected{% endif %}>Completed</option>
+                    <option value="Not Applicable" {% if current_status == 'Not Applicable' %}selected{% endif %}>Not Applicable</option>
+                    <option value="Issues Found" {% if current_status == 'Issues Found' %}selected{% endif %}>Issues Found</option>
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Progress Summary -->
+{% set total = 0 %}
+{% set done = 0 %}
+{% for cat, items in grouped.items() %}
+    {% set total = total + items|length %}
+    {% for i in items %}
+        {% if i.status in ['Completed', 'Not Applicable'] %}
+            {% set done = done + 1 %}
+        {% endif %}
+    {% endfor %}
+{% endfor %}
+
+<!-- Audit Items grouped by category -->
+{% for category, items in grouped.items() %}
+<div class="mb-4">
+    <div class="category-header">
+        <i class="bi bi-folder2-open"></i> {{ category }}
+        {% set cat_done = items|selectattr('status', 'in', ['Completed', 'Not Applicable'])|list|length %}
+        <span class="badge bg-light text-dark float-end">{{ cat_done }}/{{ items|length }} done</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-tracker">
+            <thead>
+                <tr>
+                    <th style="width:5%">#</th>
+                    <th style="width:35%">Audit Item</th>
+                    <th style="width:12%">Status</th>
+                    <th style="width:12%">Responsible</th>
+                    <th style="width:10%">Review Date</th>
+                    <th style="width:18%">Notes</th>
+                    <th style="width:8%">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr class="{% if item.status == 'Completed' %}table-success{% elif item.status == 'Issues Found' %}table-danger{% elif item.status == 'Not Applicable' %}table-secondary{% endif %}">
+                    <td>{{ loop.index }}</td>
+                    <td class="fw-semibold">
+                        {{ item.item_name }}
+                        {% if item.attachment_path %}
+                        <a href="{{ url_for('vcfo_audit.download', filepath=item.attachment_path) }}" title="Download attachment">
+                            <i class="bi bi-paperclip"></i>
+                        </a>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.status == 'Completed' %}
+                        <span class="badge badge-status badge-completed">Completed</span>
+                        {% elif item.status == 'In Progress' %}
+                        <span class="badge badge-status badge-in-progress">In Progress</span>
+                        {% elif item.status == 'Issues Found' %}
+                        <span class="badge badge-status badge-issues">Issues Found</span>
+                        {% elif item.status == 'Not Applicable' %}
+                        <span class="badge badge-status badge-na">N/A</span>
+                        {% else %}
+                        <span class="badge badge-status badge-not-started">Not Started</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.responsible_person or '-' }}</td>
+                    <td>{{ item.review_date|indiandate }}</td>
+                    <td><small>{{ (item.notes[:80] + '...') if item.notes and item.notes|length > 80 else (item.notes or '-') }}</small></td>
+                    <td>
+                        <a href="{{ url_for('vcfo_audit.edit_item', client_id=client.id, item_id=item.id) }}"
+                           class="btn btn-sm btn-outline-primary" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endfor %}
+
+{% if not grouped %}
+<div class="text-center text-muted py-5">
+    <i class="bi bi-inbox" style="font-size:3rem"></i>
+    <p class="mt-2">No audit items found for the selected filter.</p>
+</div>
+{% endif %}
+{% endblock %}

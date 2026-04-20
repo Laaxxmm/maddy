@@ -1,0 +1,111 @@
+{% extends "vcfo/base.html" %}
+{% block title %}Edit Accounting Item - VCFO Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2><i class="bi bi-pencil"></i> Edit Accounting Item</h2>
+        <small class="text-muted">{{ client.name }} | {{ item.item_name }} | {{ item.month }}</small>
+    </div>
+    <a href="{{ url_for('vcfo_accounting.list_items', client_id=client.id) }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="card section-card">
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('vcfo_accounting.edit_item', client_id=client.id, item_id=item.id) }}">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Item</label>
+                    <input type="text" class="form-control" value="{{ item.item_name }}" disabled>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Month</label>
+                    <input type="text" class="form-control" value="{{ item.month }}" disabled>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Status</label>
+                    <select name="status" class="form-select">
+                        {% for s in ['Not Started', 'In Progress', 'Completed', 'Issues Found', 'Not Applicable'] %}
+                        <option value="{{ s }}" {% if item.status == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Responsible Person</label>
+                    <input type="text" name="responsible_person" class="form-control"
+                           value="{{ item.responsible_person or '' }}" placeholder="Who is handling this?">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Notes</label>
+                <textarea name="notes" class="form-control" rows="4" placeholder="Add details, observations, or pending items...">{{ item.notes or '' }}</textarea>
+            </div>
+
+            <!-- Multi-file Upload -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold"><i class="bi bi-cloud-upload"></i> Upload Attachments</label>
+                <input type="file" name="attachments" class="form-control" multiple>
+                <small class="text-muted">You can select multiple files. Allowed: PDF, DOC, DOCX, XLS, XLSX, CSV, TXT, images, ZIP</small>
+            </div>
+
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Save Changes
+                </button>
+                <a href="{{ url_for('vcfo_accounting.list_items', client_id=client.id) }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Existing Attachments -->
+{% if attachments %}
+<div class="card section-card mt-3">
+    <div class="card-header">
+        <i class="bi bi-paperclip"></i> Attachments ({{ attachments|length }})
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover table-sm mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>File Name</th>
+                    <th>Uploaded</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for att in attachments %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>
+                        <a href="{{ url_for('vcfo_attachments.download', filepath=att.filepath) }}">
+                            <i class="bi bi-file-earmark"></i> {{ att.filename }}
+                        </a>
+                    </td>
+                    <td><small>{{ att.uploaded_at.strftime('%d-%m-%Y %H:%M') }}</small></td>
+                    <td>
+                        <a href="{{ url_for('vcfo_attachments.download', filepath=att.filepath) }}" class="btn btn-sm btn-outline-primary" title="Download">
+                            <i class="bi bi-download"></i>
+                        </a>
+                        <form method="POST" action="{{ url_for('vcfo_attachments.delete', attachment_id=att.id) }}" class="d-inline"
+                              onsubmit="return confirm('Delete {{ att.filename }}?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

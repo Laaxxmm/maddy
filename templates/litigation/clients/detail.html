@@ -1,0 +1,173 @@
+{% extends "litigation/base.html" %}
+{% block title %}{{ client.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div>
+    <h2 class="mb-1">{{ client.name }}</h2>
+    <code>{{ client.pan }}</code>
+    {% if not client.is_active %}<span class="badge bg-secondary ms-2">Inactive</span>{% endif %}
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('lit_clients.upload_notice', client_id=client.id) }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-upload me-1"></i>Upload Notice
+    </a>
+    <a href="{{ url_for('lit_clients.edit_client', client_id=client.id) }}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-pencil me-1"></i>Edit
+    </a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-value text-primary">{{ client.notices | length }}</div>
+      <div class="stat-label">Total Notices</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-value text-info">{{ assessment_years | length }}</div>
+      <div class="stat-label">Assessment Years</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-value text-success">{{ client.notices | selectattr('is_processed') | list | length }}</div>
+      <div class="stat-label">Summarised</div>
+    </div>
+  </div>
+</div>
+
+<!-- IT Portal Credentials status bar -->
+<div class="card mb-4 border-0 shadow-sm">
+  <div class="card-body py-2 px-3 d-flex align-items-center gap-3 flex-wrap"
+       style="background:linear-gradient(90deg,#f0f7ff,#fff);border-left:4px solid #2563eb;">
+    <span class="fw-semibold text-primary" style="font-size:0.9rem;">
+      <i class="bi bi-shield-lock me-1"></i>IT Portal
+    </span>
+
+    <!-- Username -->
+    {% if client.portal_username %}
+    <span class="text-muted small">
+      <i class="bi bi-person-fill me-1"></i>
+      <strong>User:</strong> {{ client.portal_username }}
+    </span>
+    {% else %}
+    <span class="text-muted small"><i class="bi bi-person-x me-1"></i>No username</span>
+    {% endif %}
+
+    <!-- Password -->
+    {% if client.portal_password_enc %}
+    <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle" style="font-size:0.78rem;">
+      <i class="bi bi-shield-check me-1"></i>Password saved (encrypted)
+    </span>
+    {% else %}
+    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle" style="font-size:0.78rem;">
+      <i class="bi bi-exclamation-triangle me-1"></i>No password
+    </span>
+    {% endif %}
+
+    <!-- OTP -->
+    <span class="text-muted small">
+      <i class="bi bi-phone me-1"></i>
+      OTP: <strong>{{ 'Email' if client.otp_strategy == 'email' else 'Manual' }}</strong>
+      {% if client.otp_strategy == 'email' and client.otp_email %}
+      ({{ client.otp_email }})
+      {% endif %}
+    </span>
+
+    <a href="{{ url_for('lit_clients.edit_client', client_id=client.id) }}"
+       class="btn btn-outline-primary btn-sm ms-auto py-0 px-2" style="font-size:0.78rem;">
+      <i class="bi bi-pencil me-1"></i>Update Credentials
+    </a>
+  </div>
+</div>
+
+<!-- Notices by AY -->
+{% if assessment_years %}
+<div class="accordion" id="ayAccordion">
+  {% for ay in assessment_years %}
+  <div class="accordion-item">
+    <h2 class="accordion-header">
+      <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button"
+              data-bs-toggle="collapse" data-bs-target="#ay{{ loop.index }}">
+        <i class="bi bi-folder2-open me-2 text-warning"></i>
+        {{ ay }}
+        <span class="badge bg-primary ms-2">{{ notices_by_ay.get(ay, []) | length }}</span>
+      </button>
+    </h2>
+    <div id="ay{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}">
+      <div class="accordion-body p-0">
+        {% set ay_notices = notices_by_ay.get(ay, []) %}
+        {% if ay_notices %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Notice / Order</th>
+                <th>Section</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Due Date</th>
+                <th>Demand</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for notice in ay_notices %}
+              <tr>
+                <td style="max-width:250px;" class="text-truncate">
+                  <a href="{{ url_for('lit_notices.notice_detail', notice_id=notice.id) }}" class="text-decoration-none">
+                    {{ notice.notice_number or notice.file_name }}
+                  </a>
+                </td>
+                <td><span class="badge bg-info text-dark">{{ notice.section or '-' }}</span></td>
+                <td><span class="badge bg-secondary">{{ notice.notice_type or 'Notice' }}</span></td>
+                <td class="small text-nowrap">{{ notice.issued_date.strftime('%d %b %Y') if notice.issued_date else '-' }}</td>
+                <td class="small text-nowrap">{{ notice.due_date.strftime('%d %b %Y') if notice.due_date else '-' }}</td>
+                <td class="text-nowrap">{{ '%.0f'|format(notice.demand_amount) if notice.demand_amount else '-' }}</td>
+                <td>
+                  {% if notice.case %}
+                    <span class="badge bg-{{ 'success' if notice.case.status == 'generated' else 'info' }}">
+                      {{ notice.case.status | title }}
+                    </span>
+                  {% elif notice.summary %}
+                    <span class="badge bg-info">Summarised</span>
+                  {% else %}
+                    <span class="badge bg-light text-dark border">New</span>
+                  {% endif %}
+                </td>
+                <td class="text-nowrap">
+                  <a href="{{ url_for('lit_notices.notice_detail', notice_id=notice.id) }}" class="btn btn-outline-primary btn-sm me-1">View</a>
+                  <form method="POST" action="{{ url_for('lit_notices.delete_notice', notice_id=notice.id) }}" class="d-inline"
+                        onsubmit="return confirm('Delete this notice?')">
+                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted">No notices uploaded yet for {{ ay }}.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-5">
+    <i class="bi bi-inbox fs-1 d-block mb-2 text-muted"></i>
+    <p class="text-muted">No notices uploaded yet.</p>
+    <a href="{{ url_for('lit_clients.upload_notice', client_id=client.id) }}" class="btn btn-primary">
+      <i class="bi bi-upload me-1"></i>Upload Notice / Order
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

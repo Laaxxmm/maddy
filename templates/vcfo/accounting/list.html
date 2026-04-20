@@ -1,0 +1,156 @@
+{% extends "vcfo/base.html" %}
+{% block title %}Accounting Tracker - {{ client.name }} - VCFO Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2><i class="bi bi-journal-text"></i> Accounting Tracker</h2>
+        <small class="text-muted">{{ client.name }} | FY {{ client.financial_year }} | Master Control Sheet</small>
+    </div>
+    <a href="{{ url_for('vcfo_clients.detail', client_id=client.id) }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Client
+    </a>
+</div>
+
+<!-- Client Info Bar -->
+<div class="card section-card mb-3">
+    <div class="card-body py-2">
+        <div class="row small">
+            <div class="col-auto"><strong>Client:</strong> {{ client.name }}</div>
+            <div class="col-auto"><strong>PAN:</strong> <code>{{ client.pan }}</code></div>
+            {% if client.gstin %}<div class="col-auto"><strong>GSTIN:</strong> <code>{{ client.gstin }}</code></div>{% endif %}
+            <div class="col-auto"><strong>FY:</strong> {{ client.financial_year }}</div>
+            <div class="col-auto ms-auto">
+                <strong>Overall:</strong>
+                <span class="badge {% if done_all == total_all %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                    {{ done_all }}/{{ total_all }} completed
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Controls -->
+<div class="d-flex justify-content-end mb-3 gap-2">
+    <button type="button" class="btn btn-sm btn-outline-primary" onclick="expandAll()">
+        <i class="bi bi-arrows-expand"></i> Expand All
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="collapseAll()">
+        <i class="bi bi-arrows-collapse"></i> Collapse All
+    </button>
+</div>
+
+<!-- Month-wise Accordion -->
+<div class="accordion" id="accountingAccordion">
+{% for month, items in month_grouped.items() %}
+    {% set ms = month_stats[month] %}
+    {% set month_id = month|replace('-', '_') %}
+
+    <div class="accordion-item mb-3 border-0">
+        <h2 class="accordion-header">
+            <button class="accordion-button collapsed category-accordion-btn" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#month_{{ month_id }}">
+                <div class="d-flex w-100 align-items-center justify-content-between me-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-calendar-month"></i>
+                        <strong>{{ month }}</strong>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        {% if ms.issues > 0 %}
+                        <span class="badge bg-danger">{{ ms.issues }} issues</span>
+                        {% endif %}
+                        <span class="badge {% if ms.done == ms.total %}bg-success{% elif ms.done > 0 %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                            {{ ms.done }}/{{ ms.total }} done
+                        </span>
+                        <div class="progress" style="width:100px; height:8px;">
+                            {% set pct = (ms.done / ms.total * 100) if ms.total > 0 else 0 %}
+                            <div class="progress-bar {% if ms.issues > 0 %}bg-danger{% elif ms.done == ms.total %}bg-success{% else %}bg-info{% endif %}" style="width:{{ pct|int }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </button>
+        </h2>
+
+        <div id="month_{{ month_id }}" class="accordion-collapse collapse" data-bs-parent="#accountingAccordion">
+            <div class="accordion-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm table-tracker mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:5%">#</th>
+                                <th style="width:35%">Task / Activity</th>
+                                <th style="width:15%">Status</th>
+                                <th style="width:15%">Responsible</th>
+                                <th style="width:20%">Notes</th>
+                                <th style="width:10%">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr class="{% if item.status == 'Completed' %}table-success{% elif item.status == 'Issues Found' %}table-danger{% elif item.status == 'In Progress' %}table-info{% endif %}">
+                                <td>{{ loop.index }}</td>
+                                <td class="fw-semibold">
+                                    {{ item.item_name }}
+                                    {% if item.attachment_path %}
+                                    <a href="{{ url_for('vcfo_accounting.download', filepath=item.attachment_path) }}" title="Download attachment">
+                                        <i class="bi bi-paperclip text-primary"></i>
+                                    </a>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <!-- Quick status update -->
+                                    <form method="POST" action="{{ url_for('vcfo_accounting.quick_update', client_id=client.id) }}" class="d-inline">
+                                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                                        <select name="status" class="form-select form-select-sm status-select
+                                            {% if item.status == 'Completed' %}completed
+                                            {% elif item.status == 'In Progress' %}in-progress
+                                            {% elif item.status == 'Issues Found' %}issues
+                                            {% else %}not-started{% endif %}"
+                                            onchange="this.form.submit()" style="width:130px">
+                                            <option value="Not Started" {% if item.status == 'Not Started' %}selected{% endif %}>Not Started</option>
+                                            <option value="In Progress" {% if item.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                            <option value="Completed" {% if item.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                            <option value="Issues Found" {% if item.status == 'Issues Found' %}selected{% endif %}>Issues Found</option>
+                                            <option value="Not Applicable" {% if item.status == 'Not Applicable' %}selected{% endif %}>N/A</option>
+                                        </select>
+                                    </form>
+                                </td>
+                                <td>{{ item.responsible_person or '-' }}</td>
+                                <td><small>{{ (item.notes[:50] ~ '...') if item.notes and item.notes|length > 50 else (item.notes or '-') }}</small></td>
+                                <td>
+                                    <a href="{{ url_for('vcfo_accounting.edit_item', client_id=client.id, item_id=item.id) }}"
+                                       class="btn btn-sm btn-outline-primary" title="Edit details">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% if not items %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-3">No items for this month.</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function expandAll() {
+    document.querySelectorAll('#accountingAccordion .accordion-collapse').forEach(el => {
+        new bootstrap.Collapse(el, {toggle: false}).show();
+    });
+}
+function collapseAll() {
+    document.querySelectorAll('#accountingAccordion .accordion-collapse').forEach(el => {
+        new bootstrap.Collapse(el, {toggle: false}).hide();
+    });
+}
+</script>
+{% endblock %}

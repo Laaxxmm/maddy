@@ -1,0 +1,142 @@
+{% extends "vcfo/base.html" %}
+{% block title %}Dashboard - VCFO Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-speedometer2"></i> Dashboard</h2>
+    <a href="{{ url_for('vcfo_clients.add_client') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add Client
+    </a>
+</div>
+
+<!-- Stat Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card primary">
+            <div class="card-body">
+                <div class="stat-number text-primary">{{ stats.total_clients }}</div>
+                <div class="stat-label">Total Clients</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card danger">
+            <div class="card-body">
+                <div class="stat-number text-danger">{{ stats.overdue_compliance }}</div>
+                <div class="stat-label">Overdue Compliance Items</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="stat-number text-warning">{{ stats.in_progress_accounting }}</div>
+                <div class="stat-label">Pending Accounting Items</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <div class="stat-number text-info">{{ stats.pending_audit }}</div>
+                <div class="stat-label">Pending Audit Items</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Client Summary Table -->
+<div class="card section-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-table"></i> Client Overview</span>
+        <input type="text" id="searchClient" class="form-control form-control-sm" style="width:250px" placeholder="Search clients...">
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="clientTable">
+                <thead>
+                    <tr>
+                        <th>Client Name</th>
+                        <th>Entity Type</th>
+                        <th>FY</th>
+                        <th>Compliance</th>
+                        <th>Accounting</th>
+                        <th>Audit</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in summaries %}
+                    <tr>
+                        <td class="fw-semibold">
+                            <a href="{{ url_for('vcfo_clients.detail', client_id=s.client.id) }}" class="text-decoration-none">
+                                {{ s.client.name }}
+                            </a>
+                        </td>
+                        <td>{{ s.client.entity_type or '-' }}</td>
+                        <td>{{ s.client.financial_year }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge {% if s.compliance_overdue > 0 %}bg-danger{% elif s.compliance_done == s.compliance_total %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                    {{ s.compliance_done }}/{{ s.compliance_total }}
+                                </span>
+                                {% if s.compliance_overdue > 0 %}
+                                <small class="text-danger">{{ s.compliance_overdue }} overdue</small>
+                                {% endif %}
+                            </div>
+                            <div class="progress tracker-progress">
+                                {% set pct = (s.compliance_done / s.compliance_total * 100) if s.compliance_total > 0 else 0 %}
+                                <div class="progress-bar {% if s.compliance_overdue > 0 %}bg-danger{% else %}bg-success{% endif %}" style="width: {{ pct|int }}%"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge {% if s.accounting_done == s.accounting_total %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                {{ s.accounting_done }}/{{ s.accounting_total }}
+                            </span>
+                            <div class="progress tracker-progress">
+                                {% set pct = (s.accounting_done / s.accounting_total * 100) if s.accounting_total > 0 else 0 %}
+                                <div class="progress-bar bg-info" style="width: {{ pct|int }}%"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge {% if s.audit_done == s.audit_total %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                {{ s.audit_done }}/{{ s.audit_total }}
+                            </span>
+                            <div class="progress tracker-progress">
+                                {% set pct = (s.audit_done / s.audit_total * 100) if s.audit_total > 0 else 0 %}
+                                <div class="progress-bar bg-primary" style="width: {{ pct|int }}%"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('vcfo_clients.detail', client_id=s.client.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not summaries %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No clients yet. <a href="{{ url_for('vcfo_clients.add_client') }}">Add your first client</a>.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('searchClient').addEventListener('input', function() {
+    const filter = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#clientTable tbody tr');
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}
