@@ -20,13 +20,6 @@ APPS = [
         "color": "#0D6238",
         "url_endpoint": "vcfo_dashboard.index",
     },
-    {
-        "name": "NoBrokerHood",
-        "description": "Society financial dashboard — transactions, collections, vendor payments, and reports.",
-        "icon": "bi-building",
-        "color": "#6C3483",
-        "url_endpoint": "nbh_dashboard.index",
-    },
 ]
 
 

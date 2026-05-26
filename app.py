@@ -70,19 +70,6 @@ def create_app() -> Flask:
     app.register_blueprint(vcfo_audit_bp, url_prefix="/vcfo/audit")
     app.register_blueprint(vcfo_attachments_bp, url_prefix="/vcfo/attachments")
 
-    # ── Register NoBrokerHood blueprints ──
-    from nobrokerhood.routes.dashboard import dashboard_bp as nbh_dashboard_bp
-    from nobrokerhood.routes.transactions import transactions_bp as nbh_transactions_bp
-    from nobrokerhood.routes.upload import upload_bp as nbh_upload_bp
-    from nobrokerhood.routes.scraper import scraper_bp as nbh_scraper_bp
-    from nobrokerhood.routes.settings import settings_bp as nbh_settings_bp
-
-    app.register_blueprint(nbh_dashboard_bp, url_prefix="/nobrokerhood/dashboard")
-    app.register_blueprint(nbh_transactions_bp, url_prefix="/nobrokerhood/transactions")
-    app.register_blueprint(nbh_upload_bp, url_prefix="/nobrokerhood/upload")
-    app.register_blueprint(nbh_scraper_bp, url_prefix="/nobrokerhood/scraper")
-    app.register_blueprint(nbh_settings_bp, url_prefix="/nobrokerhood/settings")
-
     # ── Root route ──
     @app.route("/")
     def index():
@@ -403,10 +390,6 @@ if __name__ == "__main__":
         # Ensure Litigation AppSettings row exists
         from litigation.models import AppSettings
         AppSettings.get()
-        # Ensure NoBrokerHood settings and default categories exist
-        from nobrokerhood.models import NbhSettings, TransactionCategory
-        NbhSettings.get()
-        TransactionCategory.seed_defaults()
 
     print("\n" + "=" * 50)
     print("  Combined Tool is running!")
